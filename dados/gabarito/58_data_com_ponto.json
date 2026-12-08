@@ -1,0 +1,16 @@
+{
+  "arquivo": "58_data_com_ponto.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-851",
+  "prazo": "2027-03-04",
+  "itens": [
+    {
+      "texto_original": "VS-1002",
+      "produto_codigo": "PQ301-001",
+      "quantidade": 25,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

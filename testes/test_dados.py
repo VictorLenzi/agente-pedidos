@@ -9,7 +9,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "dados"))
-from gerar_dados import CLIENTES, DA_PROVA_FINAL, PEDIDOS, montar_produtos  # noqa: E402
+from gerar_dados import CLIENTES, GRUPOS, PEDIDOS, montar_produtos  # noqa: E402
 
 PRODUTOS = {p[0]: p for p in montar_produtos()}
 
@@ -21,10 +21,10 @@ def ler(p):
     return texto, gabarito
 
 
-def test_sao_35_para_ajustar_e_15_para_a_prova_final():
-    assert (len(PEDIDOS), len(DA_PROVA_FINAL), len({p["nome"] for p in PEDIDOS})) == (50, 15, 50)
-    for p in PEDIDOS:
-        assert ler(p)[1]["grupo"] == ("final" if p["nome"] in DA_PROVA_FINAL else "ajuste")
+def test_tamanho_dos_grupos():
+    assert len({p["nome"] for p in PEDIDOS}) == 60
+    assert Counter(ler(p)[1]["grupo"] for p in PEDIDOS) == {"ajuste": 35, "final": 15, "datas": 10}
+    assert all(ler(p)[1]["grupo"] == GRUPOS.get(p["nome"], "ajuste") for p in PEDIDOS)
 
 
 @pytest.mark.parametrize("p", PEDIDOS, ids=lambda p: p["nome"])

@@ -3,6 +3,7 @@
 ATENÇÃO: faz até duas chamadas pagas à IA por pedido.
 Uso: python -m avaliacao.avaliar_tudo ajuste [começo do nome, ex.: 14]
      python -m avaliacao.avaliar_tudo final
+     python -m avaliacao.avaliar_tudo datas
 
 Os seus pedidos não são tocados: a medição cria um espaço separado no banco, chamado
 "avaliacao", com o cadastro original e sem nenhum apelido aprendido, e apaga no fim.
@@ -178,7 +179,7 @@ def mostrar(resultado: dict) -> None:
 
 def rodar():
     opcoes = argparse.ArgumentParser(description="Mede o sistema inteiro. Chama a IA, que é paga.")
-    opcoes.add_argument("grupo", choices=["ajuste", "final"])
+    opcoes.add_argument("grupo", choices=["ajuste", "final", "datas"])
     opcoes.add_argument("comeco", nargs="?", default="", help="mede só os pedidos que começam assim")
     escolhas = opcoes.parse_args()
     resultado = medir(escolhas.grupo, escolhas.comeco)

@@ -1,0 +1,16 @@
+{
+  "arquivo": "54_data_no_formulario.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-150",
+  "prazo": "2027-04-07",
+  "itens": [
+    {
+      "texto_original": "MLPEL-002",
+      "produto_codigo": "MLPEL-002",
+      "quantidade": 50,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

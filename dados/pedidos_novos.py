@@ -1,4 +1,4 @@
-"""Pedidos 11 a 50. Do 11 ao 35 servem para ajustar o sistema.
+"""Pedidos 11 a 60. Do 11 ao 35 servem para ajustar o sistema.
 
 Do 36 ao 50 são a PROVA FINAL: não use esses pedidos para mudar instruções ou regras,
 senão o resultado deixa de valer.
@@ -186,4 +186,29 @@ FINAL = [
     pedido("50_reenvio_com_mudanca", "trilha", "TR-120", "2027-02-24", "24/02/2027", "email", [
         item("moletom 3 cabos peluciado preto", "MLPEL-002", 95),
         item("moletom 2 cabos sem pelúcia cinza mescla", "MLSPEL-010", 55)], ["pedido_duplicado"]),
+]
+
+# Criados depois da prova final, que mostrou a IA lendo 12/02 como 2 de dezembro.
+# Em todos, trocar o dia pelo mês também dá uma data que existe.
+DATAS = [
+    pedido("51_data_com_barra", "aurora", "4560", "2027-02-10", "10/02", "lista", [
+        item("MM301P-001", "MM301P-001", 40)]),
+    pedido("52_data_sem_zero", "pequeno", "2027-050", "2027-03-05", "5/3", "texto", [
+        item("suedine 30.1 penteado branco", "SD301-001", 20)]),
+    pedido("53_data_na_tabela", "vento", "OC-850", "2027-02-03", "03/02", "tabela", [
+        item("VS-1001 TECIDO POLO MARINHO", "PQ301-021", 30)]),
+    pedido("54_data_no_formulario", "trilha", "TR-150", "2027-04-07", "07/04", "formulario", [
+        item("MLPEL-002", "MLPEL-002", 50)]),
+    pedido("55_data_no_email", "aurora", "4561", "2027-01-11", "11/01", "email", [
+        item("RB1X1-002", "RB1X1-002", 12)]),
+    pedido("56_data_na_planilha", "trilha", "TR-151", "2027-03-12", "12/03", "planilha", [
+        item("ZP60-002", "ZP60-002", 100, "UN")]),
+    pedido("57_data_com_traco", "pequeno", "2027-051", "2027-02-09", "09-02", "lista", [
+        item("RB2X1-001", "RB2X1-001", 10)]),
+    pedido("58_data_com_ponto", "vento", "OC-851", "2027-03-04", "04.03", "email", [
+        item("VS-1002", "PQ301-001", 25)]),
+    pedido("59_ano_com_dois_numeros", "aurora", "4562", "2027-05-06", "6/5/27", "texto", [
+        item("meia malha 30.1 penteada branco", "MM301P-001", 35)]),
+    pedido("60_dia_e_mes_parecidos", "trilha", "TR-152", "2027-02-01", "01/02", "lista", [
+        item("CD08-001", "CD08-001", 80, "M")]),
 ]

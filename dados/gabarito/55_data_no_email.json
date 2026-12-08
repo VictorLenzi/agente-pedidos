@@ -1,0 +1,16 @@
+{
+  "arquivo": "55_data_no_email.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4561",
+  "prazo": "2027-01-11",
+  "itens": [
+    {
+      "texto_original": "RB1X1-002",
+      "produto_codigo": "RB1X1-002",
+      "quantidade": 12,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

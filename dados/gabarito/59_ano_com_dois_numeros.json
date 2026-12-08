@@ -1,0 +1,16 @@
+{
+  "arquivo": "59_ano_com_dois_numeros.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4562",
+  "prazo": "2027-05-06",
+  "itens": [
+    {
+      "texto_original": "meia malha 30.1 penteada branco",
+      "produto_codigo": "MM301P-001",
+      "quantidade": 35,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

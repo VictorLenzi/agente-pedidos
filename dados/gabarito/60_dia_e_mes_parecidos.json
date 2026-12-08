@@ -1,0 +1,16 @@
+{
+  "arquivo": "60_dia_e_mes_parecidos.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-152",
+  "prazo": "2027-02-01",
+  "itens": [
+    {
+      "texto_original": "CD08-001",
+      "produto_codigo": "CD08-001",
+      "quantidade": 80,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": []
+}

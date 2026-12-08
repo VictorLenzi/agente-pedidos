@@ -1,0 +1,16 @@
+{
+  "arquivo": "57_data_com_traco.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-051",
+  "prazo": "2027-02-09",
+  "itens": [
+    {
+      "texto_original": "RB2X1-001",
+      "produto_codigo": "RB2X1-001",
+      "quantidade": 10,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

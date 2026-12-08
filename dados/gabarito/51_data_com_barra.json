@@ -1,0 +1,16 @@
+{
+  "arquivo": "51_data_com_barra.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4560",
+  "prazo": "2027-02-10",
+  "itens": [
+    {
+      "texto_original": "MM301P-001",
+      "produto_codigo": "MM301P-001",
+      "quantidade": 40,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

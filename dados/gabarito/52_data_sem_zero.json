@@ -1,0 +1,16 @@
+{
+  "arquivo": "52_data_sem_zero.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-050",
+  "prazo": "2027-03-05",
+  "itens": [
+    {
+      "texto_original": "suedine 30.1 penteado branco",
+      "produto_codigo": "SD301-001",
+      "quantidade": 20,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

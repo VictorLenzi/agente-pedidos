@@ -78,7 +78,7 @@ def test_prova_final_so_entra_quando_pedida():
 
 
 @pytest.mark.skipif(not URL, reason="DATABASE_URL_TESTE não configurada")
-@pytest.mark.parametrize("grupo", ["ajuste", "final"])
+@pytest.mark.parametrize("grupo", ["ajuste", "final", "datas"])
 def test_medicao_com_ia_perfeita_da_tudo_certo(api, monkeypatch, grupo):  # noqa: F811
     por_texto = {ler_texto(gabaritos.ler_pdf(g)): g for g in gabaritos.ler(grupo)}
     certo = {}
@@ -105,7 +105,7 @@ def test_medicao_com_ia_perfeita_da_tudo_certo(api, monkeypatch, grupo):  # noqa
     r = resultado["resumo"]
     assert r["pedidos"] == r["pedidos_sem_nenhum_erro"] == len(por_texto), [p["erros"] for p in resultado["pedidos"]]
     assert r["itens_errados_sem_aviso"] == r["falhas"] == r["alertas"]["a_mais"] == 0
-    assert r["alertas"]["dados"] == r["alertas"]["esperados"] > 0
+    assert r["alertas"]["dados"] == r["alertas"]["esperados"]
 
     # Nada ficou para trás: nem configuração trocada, nem pedido no banco principal.
     assert (config.DATABASE_URL, config.PASTA_ARQUIVOS, alertas.hoje) == antes

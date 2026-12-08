@@ -1,0 +1,16 @@
+{
+  "arquivo": "56_data_na_planilha.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-151",
+  "prazo": "2027-03-12",
+  "itens": [
+    {
+      "texto_original": "ZP60-002",
+      "produto_codigo": "ZP60-002",
+      "quantidade": 100,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": []
+}

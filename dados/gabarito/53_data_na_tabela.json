@@ -1,0 +1,16 @@
+{
+  "arquivo": "53_data_na_tabela.pdf",
+  "grupo": "datas",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-850",
+  "prazo": "2027-02-03",
+  "itens": [
+    {
+      "texto_original": "VS-1001 TECIDO POLO MARINHO",
+      "produto_codigo": "PQ301-021",
+      "quantidade": 30,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

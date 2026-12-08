@@ -14,7 +14,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from pedidos_novos import AJUSTE, FINAL, item
+from pedidos_novos import AJUSTE, DATAS, FINAL, item
 
 RAIZ = Path(__file__).resolve().parent.parent
 ESTILO = getSampleStyleSheet()
@@ -156,8 +156,8 @@ PEDIDOS = [
                 item("meia malha 30.1 penteada preta", "MM301P-002", 80, "KG"),
                 item("ribana 1x1 30.1 penteada branca", "RB1X1-001", 15, "KG")]),
 ]
-PEDIDOS = PEDIDOS + AJUSTE + FINAL
-DA_PROVA_FINAL = {p["nome"] for p in FINAL}
+PEDIDOS = PEDIDOS + AJUSTE + FINAL + DATAS
+GRUPOS = {p["nome"]: "final" for p in FINAL} | {p["nome"]: "datas" for p in DATAS}
 NOME_UNIDADE = {"KG": "kg", "UN": "un", "M": "metros", "ROLO": "rolos"}
 
 
@@ -268,7 +268,7 @@ def gerar_pdf(p):
 def gerar_gabarito(p):
     gabarito = {
         "arquivo": f"{p['nome']}.pdf",
-        "grupo": "final" if p["nome"] in DA_PROVA_FINAL else "ajuste",
+        "grupo": GRUPOS.get(p["nome"], "ajuste"),
         "cliente_cnpj": None if p.get("sem_cnpj") else quem_compra(p)[0],
         "numero_cliente": p["numero"],
         "prazo": p["prazo"],
