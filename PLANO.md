@@ -68,6 +68,7 @@ Status do pedido: `recebido`, `processando`, `em_conferencia`, `aprovado`, `envi
 | PATCH | `/pedidos/{id}` | Corrige o cabeçalho |
 | PATCH | `/pedidos/{id}/itens/{item_id}` | Corrige um item |
 | POST | `/pedidos/{id}/aprovar` | Aprova e envia ao ERP |
+| POST | `/pedidos/{id}/enviar` | Tenta de novo um aprovado que não chegou ao ERP |
 | POST | `/pedidos/{id}/recusar` | Recusa, com motivo |
 | GET | `/produtos?busca=` | Busca produto na conferência |
 
@@ -110,9 +111,9 @@ Separar 35 pedidos para ajustar o sistema e 15 para o teste final.
 
 ## Pronto quando
 
-- [ ] Um PDF vira pedido no ERP simulado, passando pela conferência
-- [ ] Nada chega ao ERP sem aprovação
-- [ ] O mesmo pedido não entra duas vezes
+- [x] Um PDF vira pedido no ERP simulado, passando pela conferência
+- [x] Nada chega ao ERP sem aprovação
+- [x] O mesmo pedido não entra duas vezes
 - [ ] Uma correção é lembrada no pedido seguinte
 - [ ] Os resultados dos testes estão no README, inclusive os erros
 - [ ] Outra pessoa consegue rodar seguindo o README

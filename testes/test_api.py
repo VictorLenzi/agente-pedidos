@@ -7,6 +7,7 @@ import json
 import os
 from datetime import date
 
+import httpx
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
@@ -16,6 +17,7 @@ from app import alertas, config, main
 from app.extracao import PedidoExtraido
 from app.ia import FalhaNaIA, Resposta
 from app.produtos import Escolhas
+from erp_simulado import main as erp_simulado
 
 URL = os.getenv("DATABASE_URL_TESTE")
 pytestmark = pytest.mark.skipif(not URL, reason="DATABASE_URL_TESTE não configurada")
@@ -27,8 +29,8 @@ def api(monkeypatch, tmp_path):
     with psycopg.connect(URL, autocommit=True) as con:
         con.execute("DROP SCHEMA public CASCADE")
         con.execute("CREATE SCHEMA public")
-        for nome in ("001_tabelas", "002_dados", "003_mais_alertas"):
-            con.execute((config.RAIZ / f"banco/{nome}.sql").read_text(encoding="utf-8"))
+        for caminho in sorted((config.RAIZ / "banco").glob("*.sql")):
+            con.execute(caminho.read_text(encoding="utf-8"))
     monkeypatch.setattr(config, "DATABASE_URL", URL)
     monkeypatch.setattr("app.alertas.hoje", lambda: date(2026, 12, 8))
     monkeypatch.setattr(config, "PASTA_ARQUIVOS", tmp_path / "arquivos")
@@ -252,3 +254,133 @@ def test_busca_de_produtos(api):
     assert "Canário" in api.get("/produtos?busca=amarelo canario").json()[0]["descricao"]
     assert api.get("/produtos?busca=a").status_code == 422
     assert len(api.get("/produtos").json()) == 88
+
+
+@pytest.fixture
+def erp_falso(monkeypatch, tmp_path):
+    """O ERP simulado de verdade, com um banco só deste teste e sem usar a rede."""
+    monkeypatch.setenv("ERP_BANCO", str(tmp_path / "erp.db"))
+    monkeypatch.setattr("app.erp.conectar", lambda: TestClient(erp_simulado.app))
+    return lambda: TestClient(erp_simulado.app).get("/erp/pedidos").json()
+
+
+@pytest.fixture
+def pronto(api, monkeypatch, erp_falso):
+    """Pedido sem nada pendente."""
+    responder_gabarito(monkeypatch, "01_tabela_codigo_interno", itens=[item("MLPEL-010", 35.5)])
+    pedido = enviar(api, "01_tabela_codigo_interno")[1].json()
+    assert pedido["impedimentos"] == []
+    return pedido
+
+
+def test_aprovar_envia_ao_erp(api, pronto, erp_falso):
+    r = api.post(f"/pedidos/{pronto['id']}/aprovar")
+    assert r.status_code == 200
+    assert (r.json()["status"], r.json()["numero_erp"]) == ("enviado", "PV-000001")
+    [no_erp] = erp_falso()
+    assert no_erp["pedido"]["cliente_cnpj"] == pronto["cnpj"]
+    assert no_erp["pedido"]["prazo"] == pronto["prazo"]
+    assert [(i["produto"], float(i["quantidade"]), i["unidade"]) for i in no_erp["pedido"]["itens"]] == [
+        ("MLPEL-010", 35.5, "KG")]
+    # Depois de enviado, nada mais muda.
+    for rota, corpo in (("aprovar", None), ("enviar", None), ("recusar", {"motivo": "teste"})):
+        assert api.post(f"/pedidos/{pronto['id']}/{rota}", json=corpo).status_code == 409
+    assert api.patch(f"/pedidos/{pronto['id']}", json={"prazo": None}).status_code == 409
+    assert len(erp_falso()) == 1
+
+
+def test_nada_chega_ao_erp_sem_aprovacao(api, pedido, erp_falso):
+    r = api.post(f"/pedidos/{pedido['id']}/aprovar")
+    assert r.status_code == 409 and "2 alertas" in r.json()["detail"]
+    assert api.post(f"/pedidos/{pedido['id']}/enviar").status_code == 409
+    assert api.get(f"/pedidos/{pedido['id']}").json()["status"] == "em_conferencia"
+    assert erp_falso() == []
+    for a in pedido["alertas"]:
+        api.patch(f"/pedidos/{pedido['id']}/alertas/{a['id']}", json={"resolvido": True})
+    assert api.post(f"/pedidos/{pedido['id']}/aprovar").json()["status"] == "enviado"
+
+
+def test_aprovar_confere_o_estoque_de_novo(api, pronto, erp_falso):
+    with main.app.state.banco.connection() as con:
+        con.execute("UPDATE produtos SET estoque = 1 WHERE codigo = 'MLPEL-010'")
+    assert api.post(f"/pedidos/{pronto['id']}/aprovar").status_code == 409
+    assert tipos(api.get(f"/pedidos/{pronto['id']}").json()) == ["estoque_insuficiente"]
+    assert erp_falso() == []
+
+
+def test_unidade_diferente_precisa_ser_corrigida(api, monkeypatch, erp_falso):
+    responder_gabarito(monkeypatch, "01_tabela_codigo_interno", itens=[item("MLPEL-010", 6, "ROLO")])
+    pedido = enviar(api, "01_tabela_codigo_interno")[1].json()
+    rota = f"/pedidos/{pedido['id']}"
+    r = api.patch(f"{rota}/alertas/{pedido['alertas'][0]['id']}", json={"resolvido": True})
+    assert r.json()["impedimentos"] == ["Item 1: passe a quantidade para KG."]
+    assert api.post(f"{rota}/aprovar").status_code == 409
+    api.patch(f"{rota}/itens/{pedido['itens'][0]['id']}", json={"quantidade": 30, "unidade": "KG"})
+    assert api.post(f"{rota}/aprovar").status_code == 200
+
+
+def test_duvida_da_ia_precisa_de_confirmacao(api, pronto):
+    with main.app.state.banco.connection() as con:
+        con.execute("UPDATE pedido_itens SET origem_match = 'ia', confianca = 0.4")
+    rota = f"/pedidos/{pronto['id']}"
+    assert api.post(f"{rota}/aprovar").status_code == 409
+    r = api.patch(f"{rota}/itens/{pronto['itens'][0]['id']}", json={"produto_codigo": "MLPEL-010"})
+    assert r.json()["impedimentos"] == []
+
+
+def test_resposta_perdida_nao_duplica_o_pedido(api, pronto, erp_falso, monkeypatch):
+    """O ERP grava, mas a conexão cai antes de a resposta chegar."""
+    class CaiNaVolta(TestClient):
+        def post(self, *args, **kwargs):
+            assert super().post(*args, **kwargs).status_code == 201
+            raise httpx.ReadTimeout("caiu")
+    with monkeypatch.context() as m:
+        m.setattr("app.erp.conectar", lambda: CaiNaVolta(erp_simulado.app))
+        assert api.post(f"/pedidos/{pronto['id']}/aprovar").status_code == 502
+    parado = api.get(f"/pedidos/{pronto['id']}").json()
+    assert (parado["status"], parado["numero_erp"], parado["motivo"]) == ("aprovado", None, "O ERP não respondeu.")
+    assert len(erp_falso()) == 1
+
+    r = api.post(f"/pedidos/{pronto['id']}/enviar")
+    assert (r.json()["status"], r.json()["numero_erp"]) == ("enviado", "PV-000001")
+    assert len(erp_falso()) == 1
+
+
+def test_erp_recusa_e_o_pedido_volta(api, pronto, erp_falso):
+    with main.app.state.banco.connection() as con:
+        con.execute("ALTER TABLE clientes DROP CONSTRAINT clientes_cnpj_check")
+        con.execute("UPDATE clientes SET cnpj = 'ABC' WHERE id = %s", (pronto["cliente_id"],))
+    r = api.post(f"/pedidos/{pronto['id']}/aprovar")
+    assert r.status_code == 409 and "não aceitou" in r.json()["detail"]
+    assert api.get(f"/pedidos/{pronto['id']}").json()["status"] == "em_conferencia"
+    assert erp_falso() == []
+
+
+def test_pedido_repetido_so_e_aprovado_uma_vez(api, pronto, erp_falso):
+    repetido = enviar(api, "01_tabela_codigo_interno")[1].json()
+    assert tipos(repetido) == ["pedido_duplicado"]
+    api.patch(f"/pedidos/{repetido['id']}/alertas/{repetido['alertas'][0]['id']}", json={"resolvido": True})
+    assert api.post(f"/pedidos/{repetido['id']}/aprovar").status_code == 200
+    r = api.post(f"/pedidos/{pronto['id']}/aprovar")
+    assert r.status_code == 409 and "outro registro" in r.json()["detail"]
+    assert len(erp_falso()) == 1
+
+
+def test_recusar(api, pronto, erp_falso):
+    rota = f"/pedidos/{pronto['id']}"
+    assert api.post(f"{rota}/recusar", json={"motivo": "  "}).status_code == 422
+    r = api.post(f"{rota}/recusar", json={"motivo": "Cliente desistiu"})
+    assert (r.json()["status"], r.json()["motivo"]) == ("recusado", "Cliente desistiu")
+    assert api.post(f"{rota}/aprovar").status_code == 409
+    assert erp_falso() == []
+
+
+def test_erp_nao_aceita_a_mesma_chave_com_outros_dados(erp_falso):
+    erp = TestClient(erp_simulado.app)
+    dados = {"cliente_cnpj": "0" * 14, "numero_cliente": "1", "prazo": None,
+             "itens": [{"produto": "A", "quantidade": "1", "unidade": "KG"}]}
+    chave = {"Idempotency-Key": "chave-de-teste"}
+    assert [erp.post("/erp/pedidos", json=dados, headers=chave).status_code for _ in range(2)] == [201, 200]
+    assert erp.post("/erp/pedidos", json=dados | {"numero_cliente": "2"}, headers=chave).status_code == 409
+    assert erp.post("/erp/pedidos", json=dados).status_code == 422
+    assert len(erp_falso()) == 1

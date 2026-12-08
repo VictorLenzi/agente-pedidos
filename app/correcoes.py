@@ -44,7 +44,7 @@ class CorrecaoAlerta(_Correcao):
 
 
 def corrigir_pedido(con: Connection, pedido_id: int, correcao: CorrecaoPedido) -> None:
-    _travar(con, pedido_id)
+    travar(con, pedido_id)
     novo = correcao.model_dump(exclude_unset=True)
     if "numero_cliente" in novo:
         novo["numero_cliente"] = novo["numero_cliente"] or None
@@ -61,7 +61,7 @@ def corrigir_pedido(con: Connection, pedido_id: int, correcao: CorrecaoPedido) -
 
 
 def corrigir_item(con: Connection, pedido_id: int, item_id: int, correcao: CorrecaoItem) -> None:
-    _travar(con, pedido_id)
+    travar(con, pedido_id)
     antes = _um(con,
                 """SELECT i.id AS item_id, p.codigo AS produto_codigo, i.quantidade, i.unidade
                    FROM pedido_itens i LEFT JOIN produtos p ON p.id = i.produto_id
@@ -81,7 +81,7 @@ def corrigir_item(con: Connection, pedido_id: int, item_id: int, correcao: Corre
 
 
 def marcar_alerta(con: Connection, pedido_id: int, alerta_id: int, correcao: CorrecaoAlerta) -> None:
-    _travar(con, pedido_id)
+    travar(con, pedido_id)
     antes = _um(con, "SELECT tipo, mensagem, resolvido FROM alertas WHERE id = %s AND pedido_id = %s",
                 (alerta_id, pedido_id), "Alerta não encontrado. Atualize a página.")
     if antes["resolvido"] == correcao.resolvido:
@@ -90,7 +90,7 @@ def marcar_alerta(con: Connection, pedido_id: int, alerta_id: int, correcao: Cor
     _concluir(con, pedido_id, "alerta_marcado", antes, antes | {"resolvido": correcao.resolvido})
 
 
-def _travar(con: Connection, pedido_id: int) -> None:
+def travar(con: Connection, pedido_id: int) -> None:
     """Segura o pedido até o fim da correção, para duas pessoas não gravarem ao mesmo tempo."""
     pedido = _um(con, "SELECT status FROM pedidos WHERE id = %s FOR UPDATE", (pedido_id,), "Pedido não encontrado.")
     if pedido["status"] != "em_conferencia":

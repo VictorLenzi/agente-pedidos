@@ -14,9 +14,9 @@ export async function chamar<T>(caminho: string, opcoes?: RequestInit): Promise<
   throw new Error(r.status === 422 ? "Valor inválido." : "O sistema não respondeu. Veja se a API está ligada.");
 }
 
-export const corrigir = <T>(caminho: string, corpo: object) =>
+export const mandar = <T>(metodo: "PATCH" | "POST", caminho: string, corpo: object = {}) =>
   chamar<T>(caminho, {
-    method: "PATCH",
+    method: metodo,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(corpo),
   });

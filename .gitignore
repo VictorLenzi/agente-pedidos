@@ -7,3 +7,4 @@ node_modules/
 arquivos/
 next-env.d.ts
 *.tsbuildinfo
+erp_simulado/erp.db*

@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app import config, correcoes, repositorio
+from app import aprovacao, config, correcoes, repositorio
 from app.extracao import extrair
 from app.ia import FalhaNaIA
 from app.leitor_pdf import PdfInvalido, ler_texto
@@ -39,6 +39,11 @@ def nao_encontrado(_, erro):
 @app.exception_handler(correcoes.NaoPodeMudar)
 def nao_pode_mudar(_, erro):
     return JSONResponse({"detail": str(erro)}, 409)
+
+
+@app.exception_handler(aprovacao.FalhaNoEnvio)
+def falha_no_envio(_, erro):
+    return JSONResponse({"detail": str(erro)}, 502)
 
 
 @app.post("/pedidos", status_code=201)
@@ -98,6 +103,7 @@ def ver_pedido(pedido_id: int):
         pedido = repositorio.buscar_pedido(con, pedido_id)
     if pedido is None:
         raise HTTPException(404, "Pedido não encontrado.")
+    pedido["impedimentos"] = aprovacao.impedimentos(pedido) if pedido["status"] == "em_conferencia" else []
     return pedido
 
 
@@ -143,3 +149,26 @@ def buscar_produtos(busca: str | None = Query(None, min_length=2, max_length=100
 def listar_clientes():
     with app.state.banco.connection() as con:
         return con.execute("SELECT id, nome, cnpj FROM clientes ORDER BY nome").fetchall()
+
+
+@app.post("/pedidos/{pedido_id}/aprovar")
+def aprovar(pedido_id: int):
+    with app.state.banco.connection() as con:
+        faltas = aprovacao.aprovar(con, pedido_id)
+    if faltas:
+        raise HTTPException(409, "Ainda não dá para aprovar. " + " ".join(faltas))
+    return enviar(pedido_id)
+
+
+@app.post("/pedidos/{pedido_id}/enviar")
+def enviar(pedido_id: int):
+    """Tenta de novo um pedido aprovado que não chegou ao ERP."""
+    aprovacao.enviar(app.state.banco, pedido_id)
+    return ver_pedido(pedido_id)
+
+
+@app.post("/pedidos/{pedido_id}/recusar")
+def recusar(pedido_id: int, recusa: aprovacao.Recusa):
+    with app.state.banco.connection() as con:
+        aprovacao.recusar(con, pedido_id, recusa)
+    return ver_pedido(pedido_id)

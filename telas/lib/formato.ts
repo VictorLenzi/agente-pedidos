@@ -2,7 +2,7 @@ export const STATUS: Record<string, string> = {
   recebido: "Recebido",
   processando: "Lendo",
   em_conferencia: "Em conferência",
-  aprovado: "Aprovado",
+  aprovado: "Falta enviar",
   enviado: "Enviado ao ERP",
   erro: "Não foi lido",
   recusado: "Recusado",

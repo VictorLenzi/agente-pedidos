@@ -2,7 +2,7 @@
 
 Lê pedidos de compra em PDF com IA, encontra os produtos no cadastro e prepara tudo para uma pessoa aprovar antes de entrar no ERP.
 
-**Em desenvolvimento.** Hoje a API recebe o PDF, extrai os dados com IA, encontra os produtos no cadastro, aponta problemas (estoque, unidade, prazo, pedido repetido) e grava o pedido para conferência. Na tela, a pessoa vê o PDF ao lado dos dados e corrige o que for preciso. A aprovação e o envio ao ERP são a próxima etapa. O plano completo está em [PLANO.md](PLANO.md).
+**Em desenvolvimento.** Hoje a API recebe o PDF, extrai os dados com IA, encontra os produtos no cadastro, aponta problemas (estoque, unidade, prazo, pedido repetido) e grava o pedido para conferência. Na tela, a pessoa vê o PDF ao lado dos dados corrige o que for preciso e aprova. Só então o pedido vai para um ERP simulado. O plano completo está em [PLANO.md](PLANO.md).
 
 Todos os dados são fictícios.
 
@@ -13,6 +13,7 @@ Todos os dados são fictícios.
 - `banco/`: tabelas e cadastro
 - `dados/`: gerador, pedidos em PDF e gabarito
 - `telas/`: pedidos, conferência, produtos e clientes, em Next.js
+- `erp_simulado/`: faz o papel do ERP, com banco próprio
 - `testes/`: testes automáticos
 
 ## Preparar
@@ -29,10 +30,14 @@ npm --prefix telas install
 
 ## Rodar
 
-A API e as telas rodam ao mesmo tempo, cada uma em um terminal:
+No Windows, abra `iniciar.cmd`. Ele liga a API, o ERP simulado e as telas. Para ligar à mão, use um terminal para cada:
 
 ```powershell
 .venv\Scripts\python -m uvicorn app.main:app --reload --port 8010
+```
+
+```powershell
+.venv\Scripts\python -m uvicorn erp_simulado.main:app --port 8020
 ```
 
 ```powershell
@@ -40,6 +45,13 @@ npm --prefix telas run dev
 ```
 
 Abra http://127.0.0.1:3010. As rotas da API estão em http://127.0.0.1:8010/docs. O sistema ainda não tem login, então use só na sua máquina.
+
+## Envio ao ERP
+
+- **Nada vai sem aprovação.** A API só aprova se não houver alerta em aberto, item sem produto ou unidade diferente da do cadastro. Ela confere o estoque de novo nessa hora.
+- **O mesmo pedido não entra duas vezes.** Cada pedido tem uma chave fixa. Se a conexão cair, o pedido fica como "Falta enviar", e repetir o envio devolve o número que o ERP já criou.
+- **O que o ERP vê:** os pedidos recebidos aparecem em http://127.0.0.1:8020/erp/pedidos.
+- **Limite atual:** aprovar não baixa nem reserva o estoque. Dois pedidos podem contar com a mesma quantidade.
 
 ## Testar
 

@@ -9,8 +9,11 @@ import { Situacao } from "./situacao";
 
 const FILTROS: { nome: string; aceita: (p: Resumo) => boolean }[] = [
   { nome: "Todos", aceita: () => true },
-  { nome: "Com alerta", aceita: (p) => p.alertas > 0 },
+  { nome: "Com alerta", aceita: (p) => p.status === "em_conferencia" && p.alertas > 0 },
   { nome: "Em conferência", aceita: (p) => p.status === "em_conferencia" },
+  { nome: "Falta enviar", aceita: (p) => p.status === "aprovado" },
+  { nome: "Enviados", aceita: (p) => p.status === "enviado" },
+  { nome: "Recusados", aceita: (p) => p.status === "recusado" },
   { nome: "Não lidos", aceita: (p) => p.status === "erro" },
 ];
 
@@ -18,7 +21,7 @@ export function Lista({ pedidos }: { pedidos: Resumo[] }) {
   const [filtro, setFiltro] = useState(FILTROS[0]);
   const [busca, setBusca] = useState("");
   const visiveis = pedidos.filter(
-    (p) => filtro.aceita(p) && contem(`${p.id} ${p.cliente ?? ""} ${p.numero_cliente ?? ""}`, busca),
+    (p) => filtro.aceita(p) && contem(`${p.id} ${p.cliente ?? ""} ${p.numero_cliente ?? ""} ${p.numero_erp ?? ""}`, busca),
   );
 
   return (
@@ -54,6 +57,7 @@ export function Lista({ pedidos }: { pedidos: Resumo[] }) {
                 <th>Recebido</th>
                 <th>Entrega</th>
                 <th>Situação</th>
+                <th>Número no ERP</th>
                 <th className="num">Alertas</th>
               </tr>
             </thead>
@@ -66,6 +70,7 @@ export function Lista({ pedidos }: { pedidos: Resumo[] }) {
                   <td>{dataHora(p.criado_em)}</td>
                   <td>{data(p.prazo)}</td>
                   <td><Situacao status={p.status} /></td>
+                  <td>{p.numero_erp}</td>
                   <td className="num">{p.alertas > 0 ? <b className="contagem">{p.alertas}</b> : 0}</td>
                 </tr>
               ))}

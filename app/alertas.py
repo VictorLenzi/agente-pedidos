@@ -11,16 +11,20 @@ from psycopg import Connection
 
 
 def gerar(con: Connection, pedido_id: int) -> None:
-    """Refaz os alertas em aberto. Os que a pessoa já resolveu continuam como estão."""
-    con.execute("DELETE FROM alertas WHERE pedido_id = %s AND NOT resolvido", (pedido_id,))
-    for tipo, mensagem, item_id in [*_do_pedido(con, pedido_id), *_dos_itens(con, pedido_id)]:
-        con.execute(
-            """INSERT INTO alertas (pedido_id, item_id, tipo, mensagem)
-               SELECT %(pedido)s, %(item)s, %(tipo)s, %(mensagem)s
-               WHERE NOT EXISTS (
-                   SELECT 1 FROM alertas WHERE pedido_id = %(pedido)s AND tipo = %(tipo)s
-                   AND mensagem = %(mensagem)s AND item_id IS NOT DISTINCT FROM %(item)s::integer)""",
-            {"pedido": pedido_id, "item": item_id, "tipo": tipo, "mensagem": mensagem})
+    """Cria os alertas que faltam e apaga os que não valem mais.
+
+    Quem continua valendo mantém o mesmo id, e os que a pessoa já resolveu ficam como estão.
+    """
+    agora = [*_do_pedido(con, pedido_id), *_dos_itens(con, pedido_id)]
+    gravados = {(a["tipo"], a["mensagem"], a["item_id"]): a for a in con.execute(
+        "SELECT id, tipo, mensagem, item_id, resolvido FROM alertas WHERE pedido_id = %s", (pedido_id,))}
+    for chave, alerta in gravados.items():
+        if chave not in agora and not alerta["resolvido"]:
+            con.execute("DELETE FROM alertas WHERE id = %s", (alerta["id"],))
+    for tipo, mensagem, item_id in agora:
+        if (tipo, mensagem, item_id) not in gravados:
+            con.execute("INSERT INTO alertas (pedido_id, item_id, tipo, mensagem) VALUES (%s, %s, %s, %s)",
+                        (pedido_id, item_id, tipo, mensagem))
 
 
 def _do_pedido(con: Connection, pedido_id: int):

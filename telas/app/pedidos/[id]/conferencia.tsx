@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Situacao } from "@/app/situacao";
 import { cnpj, dataHora, numero } from "@/lib/formato";
-import { corrigir } from "@/lib/navegador";
+import { chamar, mandar } from "@/lib/navegador";
 import type { Alerta, Cliente, Item, Pedido } from "@/lib/tipos";
 import { Campo } from "./campo";
+import { Andamento, Decisao } from "./decisao";
 import { ItemDoPedido } from "./item";
 
 /** Grava uma correção. O caminho é relativo ao pedido: "" é o próprio pedido. */
@@ -16,6 +17,8 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
   const [pedido, setPedido] = useState(inicial);
   const [aviso, setAviso] = useState<{ texto: string; erro?: boolean }>({ texto: "" });
   const [original, setOriginal] = useState(true);
+  const [ocupado, setOcupado] = useState(false);
+  const tela = useRef<HTMLElement>(null);
   const fila = useRef(Promise.resolve());
 
   // Uma correção por vez, na ordem em que foram feitas.
@@ -23,7 +26,7 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
     fila.current = fila.current.then(async () => {
       setAviso({ texto: "Salvando…" });
       try {
-        setPedido(await corrigir<Pedido>(`/pedidos/${inicial.id}${caminho}`, corpo));
+        setPedido(await mandar<Pedido>("PATCH", `/pedidos/${inicial.id}${caminho}`, corpo));
         setAviso({ texto: "Salvo" });
       } catch (e) {
         setAviso({ texto: `Não foi salvo. ${(e as Error).message}`, erro: true });
@@ -32,11 +35,37 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
     return fila.current;
   };
 
-  const editavel = pedido.status === "em_conferencia";
+  // Entra na mesma fila, para só aprovar depois que as correções forem salvas.
+  function decidir(acao: string, corpo?: object) {
+    setOcupado(true);
+    fila.current = fila.current.then(async () => {
+      setAviso({ texto: "" });
+      try {
+        setPedido(await mandar<Pedido>("POST", `/pedidos/${inicial.id}/${acao}`, corpo));
+      } catch (e) {
+        // A situação pode ter mudado mesmo com a falha, como em um pedido aprovado que não chegou ao ERP.
+        const atual = await chamar<Pedido>(`/pedidos/${inicial.id}`).catch(() => null);
+        if (atual) setPedido(atual);
+        // Nesse caso a faixa da página já explica o que houve.
+        if (atual?.status !== "aprovado") setAviso({ texto: (e as Error).message, erro: true });
+      }
+      setOcupado(false);
+    });
+  }
+
+  function camposProntos() {
+    const campo = tela.current?.querySelector<HTMLInputElement>('[aria-invalid="true"], input:invalid');
+    if (!campo) return true;
+    campo.focus();
+    setAviso({ texto: "Corrija o campo que não foi salvo.", erro: true });
+    return false;
+  }
+
+  const editavel = pedido.status === "em_conferencia" && !ocupado;
   const cliente = clientes.find((c) => c.id === pedido.cliente_id);
 
   return (
-    <main className="conferencia">
+    <main className="conferencia" ref={tela}>
       <div className="barra">
         <div>
           <Link href="/">Pedidos</Link>
@@ -47,6 +76,13 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
           <button onClick={() => setOriginal(!original)}>
             {original ? "Ocultar PDF" : "Mostrar PDF"}
           </button>
+          <Decisao
+            pedido={pedido}
+            total={totais(pedido.itens)}
+            ocupado={ocupado}
+            camposProntos={camposProntos}
+            decidir={decidir}
+          />
         </div>
       </div>
 
@@ -59,6 +95,7 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
           />
         )}
         <div className="dados">
+          <Andamento pedido={pedido} />
           <Alertas alertas={pedido.alertas.filter((a) => a.item_id === null)} salvar={salvar} editavel={editavel} />
 
           <section className="painel">

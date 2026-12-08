@@ -68,7 +68,7 @@ def registrar(con: Connection, pedido_id: int, acao: str, depois: dict | None = 
 
 def listar_pedidos(con: Connection, status: str | None) -> list[dict]:
     return con.execute(
-        """SELECT p.id, c.nome AS cliente, p.numero_cliente, p.prazo, p.status, p.criado_em,
+        """SELECT p.id, c.nome AS cliente, p.numero_cliente, p.prazo, p.status, p.numero_erp, p.criado_em,
                   (SELECT count(*) FROM alertas a WHERE a.pedido_id = p.id AND NOT a.resolvido) AS alertas
            FROM pedidos p LEFT JOIN clientes c ON c.id = p.cliente_id
            WHERE %(status)s::text IS NULL OR p.status = %(status)s
@@ -79,7 +79,8 @@ def listar_pedidos(con: Connection, status: str | None) -> list[dict]:
 
 def buscar_pedido(con: Connection, pedido_id: int) -> dict | None:
     pedido = con.execute(
-        """SELECT p.id, p.cliente_id, c.nome AS cliente, c.cnpj, p.numero_cliente, p.prazo, p.status, p.arquivo, p.criado_em
+        """SELECT p.id, p.cliente_id, c.nome AS cliente, c.cnpj, p.numero_cliente, p.prazo, p.status, p.numero_erp,
+                  p.arquivo, p.criado_em
            FROM pedidos p LEFT JOIN clientes c ON c.id = p.cliente_id WHERE p.id = %s""",
         (pedido_id,),
     ).fetchone()
@@ -102,6 +103,13 @@ def buscar_pedido(con: Connection, pedido_id: int) -> dict | None:
            FROM extracoes WHERE pedido_id = %s ORDER BY id DESC LIMIT 1""",
         (pedido_id,),
     ).fetchone()
+    # Por que o pedido foi recusado, não foi lido ou não foi enviado.
+    motivo = con.execute(
+        """SELECT depois->>'motivo' AS motivo FROM historico
+           WHERE pedido_id = %s AND acao = %s ORDER BY id DESC LIMIT 1""",
+        (pedido_id, {"aprovado": "falha_no_envio"}.get(pedido["status"], pedido["status"])),
+    ).fetchone()
+    pedido["motivo"] = motivo and motivo["motivo"]
     return pedido
 
 
