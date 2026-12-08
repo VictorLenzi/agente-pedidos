@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-multipart
+psycopg[binary,pool]
+pydantic
+python-dotenv
+pymupdf
+anthropic

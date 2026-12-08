@@ -1,0 +1,24 @@
+{
+  "arquivo": "09_estoque_e_fora_de_linha.pdf",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4503",
+  "prazo": "2027-01-30",
+  "itens": [
+    {
+      "texto_original": "MLPEL-010 Moletom peluciado cinza mescla",
+      "produto_codigo": "MLPEL-010",
+      "quantidade": 180,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "MMPV30-051 Meia malha PV amarelo canário",
+      "produto_codigo": "MMPV30-051",
+      "quantidade": 30,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "estoque_insuficiente",
+    "produto_inativo"
+  ]
+}

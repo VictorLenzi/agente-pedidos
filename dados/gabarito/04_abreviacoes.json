@@ -1,0 +1,27 @@
+{
+  "arquivo": "04_abreviacoes.pdf",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4502",
+  "prazo": "2027-01-22",
+  "itens": [
+    {
+      "texto_original": "malha pt 30.1 pent",
+      "produto_codigo": "MM301P-002",
+      "quantidade": 100,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "malha mar 30.1 pent",
+      "produto_codigo": "MM301P-021",
+      "quantidade": 70,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "rib 1x1 pt",
+      "produto_codigo": "RB1X1-002",
+      "quantidade": 10,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

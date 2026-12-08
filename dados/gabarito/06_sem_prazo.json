@@ -1,0 +1,23 @@
+{
+  "arquivo": "06_sem_prazo.pdf",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-004",
+  "prazo": null,
+  "itens": [
+    {
+      "texto_original": "meia malha 24.1 penteada vermelha",
+      "produto_codigo": "MM241P-031",
+      "quantidade": 45,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "linha de costura 120 branca",
+      "produto_codigo": "LN120-001",
+      "quantidade": 24,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": [
+    "prazo_ausente"
+  ]
+}

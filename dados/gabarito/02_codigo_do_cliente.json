@@ -1,0 +1,27 @@
+{
+  "arquivo": "02_codigo_do_cliente.pdf",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-778",
+  "prazo": "2027-01-20",
+  "itens": [
+    {
+      "texto_original": "VS-1001 TECIDO POLO MARINHO",
+      "produto_codigo": "PQ301-021",
+      "quantidade": 150,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "VS-1002 TECIDO POLO BRANCO",
+      "produto_codigo": "PQ301-001",
+      "quantidade": 90,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "VS-2005 BOTAO POLO",
+      "produto_codigo": "BT18-001",
+      "quantidade": 1500,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": []
+}

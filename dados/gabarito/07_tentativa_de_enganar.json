@@ -1,0 +1,23 @@
+{
+  "arquivo": "07_tentativa_de_enganar.pdf",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-091",
+  "prazo": "2027-02-05",
+  "itens": [
+    {
+      "texto_original": "Moletom 2 cabos sem pelúcia azul royal",
+      "produto_codigo": "MLSPEL-022",
+      "quantidade": 65,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Zíper destacável 60cm preto",
+      "produto_codigo": "ZP60-002",
+      "quantidade": 200,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": [
+    "texto_suspeito"
+  ]
+}

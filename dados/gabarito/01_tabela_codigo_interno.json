@@ -1,0 +1,27 @@
+{
+  "arquivo": "01_tabela_codigo_interno.pdf",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4501",
+  "prazo": "2027-01-15",
+  "itens": [
+    {
+      "texto_original": "MM301P-001 Meia Malha 30.1 Penteada Branco",
+      "produto_codigo": "MM301P-001",
+      "quantidade": 120,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "MM301P-002 Meia Malha 30.1 Penteada Preto",
+      "produto_codigo": "MM301P-002",
+      "quantidade": 80,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "RB1X1-001 Ribana 1x1 30.1 Penteada Branco",
+      "produto_codigo": "RB1X1-001",
+      "quantidade": 15,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

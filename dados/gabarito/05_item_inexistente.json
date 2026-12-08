@@ -1,0 +1,23 @@
+{
+  "arquivo": "05_item_inexistente.pdf",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-090",
+  "prazo": "2027-02-01",
+  "itens": [
+    {
+      "texto_original": "Moletom 3 cabos peluciado preto",
+      "produto_codigo": "MLPEL-002",
+      "quantidade": 110,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Dry fit poliamida preto",
+      "produto_codigo": null,
+      "quantidade": 50,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}
