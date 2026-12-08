@@ -32,3 +32,23 @@ const simples = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "")
 /** Verdadeiro se todas as palavras da busca aparecem no texto. Ignora acento e maiúscula. */
 export const contem = (texto: string, busca: string) =>
   simples(busca).split(/\s+/).every((palavra) => simples(texto).includes(palavra));
+
+export const segundos = (valor: number) => `${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s`;
+
+export const dolares = (valor: number) =>
+  `US$ ${valor.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+
+export const ALERTAS: Record<string, string> = {
+  produto_nao_encontrado: "Produto não encontrado",
+  produto_inativo: "Fora de linha",
+  estoque_insuficiente: "Falta estoque",
+  unidade_diferente: "Unidade diferente",
+  prazo_ausente: "Sem prazo",
+  prazo_vencido: "Prazo vencido",
+  pedido_duplicado: "Pedido repetido",
+  cliente_nao_encontrado: "Cliente desconhecido",
+  texto_suspeito: "Texto suspeito",
+  quantidade_ausente: "Sem quantidade",
+  numero_ausente: "Sem número",
+  pedido_sem_itens: "Sem itens",
+};

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { contem, data, dataHora } from "@/lib/formato";
-import type { Resumo } from "@/lib/tipos";
+import { ALERTAS, contem, data, dataHora, dolares, segundos } from "@/lib/formato";
+import type { Numeros, Resumo } from "@/lib/tipos";
 import { Enviar } from "./enviar";
 import { Situacao } from "./situacao";
 
 const FILTROS: { nome: string; aceita: (p: Resumo) => boolean }[] = [
   { nome: "Todos", aceita: () => true },
-  { nome: "Com alerta", aceita: (p) => p.status === "em_conferencia" && p.alertas > 0 },
+  { nome: "Com alerta", aceita: (p) => p.status === "em_conferencia" && p.alertas.length > 0 },
   { nome: "Em conferência", aceita: (p) => p.status === "em_conferencia" },
   { nome: "Falta enviar", aceita: (p) => p.status === "aprovado" },
   { nome: "Enviados", aceita: (p) => p.status === "enviado" },
@@ -17,7 +17,7 @@ const FILTROS: { nome: string; aceita: (p: Resumo) => boolean }[] = [
   { nome: "Não lidos", aceita: (p) => p.status === "erro" },
 ];
 
-export function Lista({ pedidos }: { pedidos: Resumo[] }) {
+export function Lista({ pedidos, numeros }: { pedidos: Resumo[]; numeros: Numeros }) {
   const [filtro, setFiltro] = useState(FILTROS[0]);
   const [busca, setBusca] = useState("");
   const visiveis = pedidos.filter(
@@ -30,6 +30,18 @@ export function Lista({ pedidos }: { pedidos: Resumo[] }) {
         <h1>Pedidos</h1>
         <Enviar />
       </div>
+      <dl className="numeros">
+        <div><dt>Para conferir</dt><dd>{numeros.para_conferir}</dd></div>
+        <div><dt>Enviados ao ERP</dt><dd>{numeros.enviados}</dd></div>
+        <div>
+          <dt>Tempo médio da IA por pedido</dt>
+          <dd>{numeros.segundos_por_leitura === null ? "Sem dados" : segundos(numeros.segundos_por_leitura)}</dd>
+        </div>
+        <div>
+          <dt>Custo médio da IA por pedido</dt>
+          <dd>{numeros.custo_por_leitura === null ? "Sem dados" : dolares(numeros.custo_por_leitura)}</dd>
+        </div>
+      </dl>
       <div className="painel">
         <div className="ferramentas">
           <div className="filtros" role="group" aria-label="Filtrar pedidos">
@@ -51,27 +63,37 @@ export function Lista({ pedidos }: { pedidos: Resumo[] }) {
           <table>
             <thead>
               <tr>
-                <th className="num">Registro</th>
                 <th>Pedido</th>
                 <th>Cliente</th>
-                <th>Recebido</th>
+                <th className="num">Itens</th>
                 <th>Entrega</th>
                 <th>Situação</th>
-                <th>Número no ERP</th>
-                <th className="num">Alertas</th>
+                <th>O que conferir</th>
+                <th>Recebido</th>
               </tr>
             </thead>
             <tbody>
               {visiveis.map((p) => (
                 <tr key={p.id} className="clicavel">
-                  <td className="num">{p.id}</td>
-                  <td><Link href={`/pedidos/${p.id}`}>{p.numero_cliente ?? "Sem número"}</Link></td>
+                  <td>
+                    <Link href={`/pedidos/${p.id}`}>{p.numero_cliente ?? "Sem número"}</Link>
+                    <small>Registro {p.id}</small>
+                  </td>
                   <td className="cresce">{p.cliente ?? "Não identificado"}</td>
-                  <td>{dataHora(p.criado_em)}</td>
+                  <td className="num">{p.itens}</td>
                   <td>{data(p.prazo)}</td>
-                  <td><Situacao status={p.status} /></td>
-                  <td>{p.numero_erp}</td>
-                  <td className="num">{p.alertas > 0 ? <b className="contagem">{p.alertas}</b> : 0}</td>
+                  <td>
+                    <Situacao status={p.status} />
+                    {p.numero_erp && <small>{p.numero_erp}</small>}
+                  </td>
+                  <td>
+                    {p.status === "em_conferencia" && (
+                      <div className="pilha">
+                        {p.alertas.map((tipo, n) => <span key={n} className="etiqueta erro">{ALERTAS[tipo] ?? tipo}</span>)}
+                      </div>
+                    )}
+                  </td>
+                  <td>{dataHora(p.criado_em)}</td>
                 </tr>
               ))}
             </tbody>

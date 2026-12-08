@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Situacao } from "@/app/situacao";
-import { cnpj, dataHora, numero } from "@/lib/formato";
+import { cnpj, dataHora, dolares, numero, segundos } from "@/lib/formato";
 import { chamar, mandar } from "@/lib/navegador";
 import type { Alerta, Cliente, Item, Pedido } from "@/lib/tipos";
 import { Campo } from "./campo";
 import { Andamento, Decisao } from "./decisao";
+import { DocumentoGrifado, Ligacao } from "./documento";
+import { Etapas } from "./etapas";
 import { ItemDoPedido } from "./item";
 
 /** Grava uma correção. O caminho é relativo ao pedido: "" é o próprio pedido. */
@@ -18,6 +20,7 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
   const [aviso, setAviso] = useState<{ texto: string; erro?: boolean }>({ texto: "" });
   const [original, setOriginal] = useState(true);
   const [ocupado, setOcupado] = useState(false);
+  const [ativo, setAtivo] = useState<number | null>(inicial.itens[0]?.id ?? null);
   const tela = useRef<HTMLElement>(null);
   const fila = useRef(Promise.resolve());
 
@@ -61,6 +64,11 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
     return false;
   }
 
+  function irParaItem(id: number) {
+    setAtivo(id);
+    document.querySelector(`[data-item="${id}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
   const editavel = pedido.status === "em_conferencia" && !ocupado;
   const cliente = clientes.find((c) => c.id === pedido.cliente_id);
 
@@ -71,6 +79,7 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
           <Link href="/">Pedidos</Link>
           <h1>Pedido {pedido.numero_cliente ?? "sem número"} <Situacao status={pedido.status} /></h1>
         </div>
+        <Etapas pedido={pedido} />
         <div className="acoes">
           <p role="status" className={aviso.erro ? "erro" : undefined}>{aviso.texto}</p>
           <button onClick={() => setOriginal(!original)}>
@@ -91,18 +100,14 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
           <section className="original">
             <div className="lado">
               <h2>PDF enviado pelo cliente</h2>
-              <p>Documento original, sem alterações</p>
+              <a href={`/api/pedidos/${pedido.id}/arquivo`} target="_blank" rel="noreferrer">Abrir original</a>
             </div>
-            <iframe
-              src={`/api/pedidos/${pedido.id}/arquivo#toolbar=0&navpanes=0&view=FitH`}
-              title="PDF enviado pelo cliente"
-            />
+            <DocumentoGrifado pedido={pedido} ativo={ativo} aoEscolher={irParaItem} />
           </section>
         )}
         <section>
           <div className="lado">
             <h2>Pedido</h2>
-            <p>Dados lidos do PDF, com as correções feitas aqui</p>
           </div>
           <div className="dados">
             <Andamento pedido={pedido} />
@@ -174,6 +179,8 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
                       <ItemDoPedido
                         key={item.id}
                         ordem={n + 1}
+                        ativo={ativo === item.id}
+                        aoApontar={() => setAtivo(item.id)}
                         item={item}
                         salvar={salvar}
                         editavel={editavel}
@@ -191,6 +198,7 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
           </div>
         </section>
       </div>
+      {original && <Ligacao item={ativo} />}
     </main>
   );
 }
@@ -206,6 +214,8 @@ function Rodape({ pedido }: { pedido: Pedido }) {
       <div><dt>Sem produto</dt><dd className={semProduto ? "erro" : undefined}>{semProduto}</dd></div>
       <div><dt>Sugestões da IA</dt><dd>{sugestoes}</dd></div>
       <div><dt>Alertas em aberto</dt><dd className={abertos ? "erro" : undefined}>{abertos}</dd></div>
+      {pedido.extracao && <div><dt>Tempo da IA</dt><dd>{segundos(pedido.extracao.duracao_ms / 1000)}</dd></div>}
+      {pedido.extracao?.custo != null && <div><dt>Custo da IA</dt><dd>{dolares(pedido.extracao.custo)}</dd></div>}
     </dl>
   );
 }

@@ -114,6 +114,6 @@ Separar 35 pedidos para ajustar o sistema e 15 para o teste final.
 - [x] Um PDF vira pedido no ERP simulado, passando pela conferência
 - [x] Nada chega ao ERP sem aprovação
 - [x] O mesmo pedido não entra duas vezes
-- [ ] Uma correção é lembrada no pedido seguinte
+- [x] Uma correção é lembrada no pedido seguinte
 - [ ] Os resultados dos testes estão no README, inclusive os erros
 - [ ] Outra pessoa consegue rodar seguindo o README

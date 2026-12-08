@@ -13,7 +13,14 @@ export function Menu() {
   const atual = usePathname();
   return (
     <nav className="menu" aria-label="Principal">
-      <p className="marca">Entrada de pedidos</p>
+      <div className="marca">
+        <svg viewBox="0 0 44 44" role="img" aria-label="Entrada de pedidos">
+          <path d="M9 5h19l8 8v26H9z" fill="#fff" />
+          <path d="M14 15h12M14 31h16" stroke="#10211d" strokeWidth="2.5" />
+          <path d="M11 20h23v6H11z" fill="#ffe45c" />
+          <path d="M14 23h17" stroke="#10211d" strokeWidth="2.5" />
+        </svg>
+      </div>
       {PAGINAS.map(({ href, nome, icone }) => {
         const ativa = href === "/" ? atual === "/" || atual.startsWith("/pedidos") : atual.startsWith(href);
         return (

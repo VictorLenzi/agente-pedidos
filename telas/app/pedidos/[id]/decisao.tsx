@@ -16,6 +16,9 @@ export function Decisao({ pedido, total, ocupado, camposProntos, decidir }: Prop
   const aprovar = useRef<HTMLDialogElement>(null);
   const recusar = useRef<HTMLDialogElement>(null);
   const [motivo, setMotivo] = useState("");
+  // Trocar algo já aprendido pode ser só desta vez, então começa desmarcado.
+  const [mudou, setMudou] = useState<Record<number, boolean>>({});
+  const marcado = (s: Pedido["aprendizado"][number]) => mudou[s.item_id] ?? !s.troca;
   const pendente = pedido.impedimentos.length > 0;
 
   if (pedido.status === "aprovado") {
@@ -44,10 +47,33 @@ export function Decisao({ pedido, total, ocupado, camposProntos, decidir }: Prop
           {pedido.cliente}, pedido {pedido.numero_cliente ?? "sem número"}: {pedido.itens.length}{" "}
           {pedido.itens.length === 1 ? "item" : "itens"}, {total}.
         </p>
+        {pedido.aprendizado.length > 0 && (
+          <fieldset className="lembrar">
+            <legend>Lembrar nos próximos pedidos deste cliente</legend>
+            {pedido.aprendizado.map((s) => (
+              <label key={s.item_id}>
+                <input
+                  type="checkbox"
+                  checked={marcado(s)}
+                  onChange={(e) => setMudou({ ...mudou, [s.item_id]: e.target.checked })}
+                />
+                <span>
+                  <mark>{s.texto}</mark> é {s.produto_descricao}
+                  {s.troca && <small>Hoje o sistema associa esse nome a outro produto.</small>}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
         <p>Depois de enviado, ele não pode mais ser corrigido aqui.</p>
         <div className="acoes">
           <button type="submit">Voltar</button>
-          <button type="submit" className="principal" disabled={pendente} onClick={() => decidir("aprovar")}>
+          <button
+            type="submit"
+            className="principal"
+            disabled={pendente}
+            onClick={() => decidir("aprovar", { lembrar: pedido.aprendizado.filter(marcado).map((s) => s.item_id) })}
+          >
             Aprovar e enviar
           </button>
         </div>

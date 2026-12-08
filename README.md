@@ -46,6 +46,11 @@ npm --prefix telas run dev
 
 Abra http://127.0.0.1:3010. As rotas da API estão em http://127.0.0.1:8010/docs. O sistema ainda não tem login, então use só na sua máquina.
 
+## Conferência
+
+- **O PDF aparece grifado.** Cada item lido fica marcado no documento e ligado à linha do pedido. Item com alerta muda de cor, e um trecho que tenta dar ordens ao sistema fica em vermelho. A posição é achada por código, comparando palavras, sem IA.
+- **O sistema aprende com quem aprova.** Ao aprovar, a pessoa escolhe quais nomes lembrar, como "malha pt 30.1 pent". No próximo pedido daquele cliente, o item é reconhecido sem IA. Dá para esquecer um nome na tela de clientes.
+
 ## Envio ao ERP
 
 - **Nada vai sem aprovação.** A API só aprova se não houver alerta em aberto, item sem produto ou unidade diferente da do cadastro. Ela confere o estoque de novo nessa hora.

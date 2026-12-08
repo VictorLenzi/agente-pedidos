@@ -11,7 +11,7 @@ const UNIDADES = ["KG", "UN", "M"];
 
 const ORIGEM = {
   codigo: "Código igual ao cadastro",
-  codigo_cliente: "Código que este cliente já usa",
+  codigo_cliente: "Nome que este cliente já usa",
   descricao: "Descrição igual ao cadastro",
   manual: "Confirmado por uma pessoa",
 };
@@ -22,10 +22,12 @@ type Props = {
   salvar: Salvar;
   editavel: boolean;
   faltaEstoque: boolean;
+  ativo: boolean;
+  aoApontar: () => void;
   children: ReactNode;
 };
 
-export function ItemDoPedido({ ordem, item, salvar, editavel, faltaEstoque, children }: Props) {
+export function ItemDoPedido({ ordem, item, salvar, editavel, faltaEstoque, ativo, aoApontar, children }: Props) {
   const [buscando, setBuscando] = useState(false);
   const [invalido, setInvalido] = useState(false);
   const caminho = `/itens/${item.id}`;
@@ -36,16 +38,16 @@ export function ItemDoPedido({ ordem, item, salvar, editavel, faltaEstoque, chil
   }
 
   return (
-    <tbody>
+    <tbody className={ativo ? "ativo" : undefined} onMouseEnter={aoApontar} onFocus={aoApontar}>
       <tr>
-        <td className="num">{ordem}</td>
+        <td className="ordem"><span data-item={item.id}>{ordem}</span></td>
         <td className="cresce">
+          <mark><span className="oculto">O cliente escreveu: </span>{item.texto_original}</mark>
           {item.produto_codigo ? (
-            <><b>{item.produto_codigo}</b> {item.produto_descricao}</>
+            <p className="produto">{item.produto_descricao} <small>{item.produto_codigo}</small></p>
           ) : (
-            <b className="erro">Produto não identificado</b>
+            <p className="produto erro">Produto não identificado</p>
           )}
-          <small>No pedido: {item.texto_original}</small>
           <Origem item={item} />
         </td>
         <td>
@@ -79,6 +81,7 @@ export function ItemDoPedido({ ordem, item, salvar, editavel, faltaEstoque, chil
         </td>
         <td className={faltaEstoque ? "num erro" : "num"}>
           {item.produto_codigo && `${numero(item.estoque)} ${item.produto_unidade}`}
+          <Uso item={item} falta={faltaEstoque} />
         </td>
         <td className="botoes">
           {editavel && item.origem_match === "ia" && (
@@ -108,7 +111,24 @@ export function ItemDoPedido({ ordem, item, salvar, editavel, faltaEstoque, chil
 function Origem({ item }: { item: Item }) {
   if (!item.origem_match) return null;
   if (item.origem_match !== "ia") return <small>{ORIGEM[item.origem_match]}</small>;
-  return <span className="etiqueta ia">{(item.confianca ?? 0) < 0.5 ? "Sugestão da IA, com dúvida" : "Sugestão da IA"}</span>;
+  return (
+    <p className="ia">
+      <span className="etiqueta">{(item.confianca ?? 0) < 0.5 ? "IA em dúvida" : "Sugestão da IA"}</span>
+      {item.interpretacao && <small>Entendeu: {item.interpretacao}</small>}
+    </p>
+  );
+}
+
+/** Quanto do estoque este item usa. Só compara quando a unidade é a mesma. */
+function Uso({ item, falta }: { item: Item; falta: boolean }) {
+  if (!item.estoque || item.quantidade === null || item.unidade !== item.produto_unidade) return null;
+  const parte = item.quantidade / item.estoque;
+  const texto = `O item usa ${numero(Math.round(parte * 100))}% do estoque`;
+  return (
+    <span className={falta ? "uso falta" : "uso"} role="img" aria-label={texto} title={texto}>
+      <span style={{ width: `${Math.min(1, parte) * 100}%` }} />
+    </span>
+  );
 }
 
 type BuscaProps = { inicial: string; escolher: (codigo: string) => void; fechar: () => void };
