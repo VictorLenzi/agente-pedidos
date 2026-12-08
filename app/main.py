@@ -4,15 +4,15 @@ from contextlib import asynccontextmanager
 from datetime import date
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query, UploadFile
+from fastapi import FastAPI, HTTPException, Query, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app import aprovacao, config, correcoes, repositorio
+from app import aprendizado, aprovacao, config, correcoes, repositorio
 from app.extracao import extrair
 from app.ia import FalhaNaIA
-from app.leitor_pdf import PdfInvalido, ler_texto
+from app.leitor_pdf import PdfInvalido, desenhar_pagina, ler_texto, localizar
 from app.produtos import escolher_com_ia, procurar_no_banco
 
 Status = Literal["recebido", "processando", "em_conferencia", "aprovado", "enviado", "erro", "recusado"]
@@ -101,18 +101,43 @@ def listar_pedidos(status: Status | None = None):
 def ver_pedido(pedido_id: int):
     with app.state.banco.connection() as con:
         pedido = repositorio.buscar_pedido(con, pedido_id)
-    if pedido is None:
-        raise HTTPException(404, "Pedido não encontrado.")
-    pedido["impedimentos"] = aprovacao.impedimentos(pedido) if pedido["status"] == "em_conferencia" else []
+        if pedido is None:
+            raise HTTPException(404, "Pedido não encontrado.")
+        aberto = pedido["status"] == "em_conferencia"
+        pedido["impedimentos"] = aprovacao.impedimentos(pedido) if aberto else []
+        pedido["aprendizado"] = aprendizado.sugerir(con, pedido) if aberto else []
     return pedido
 
 
 @app.get("/pedidos/{pedido_id}/arquivo")
 def ver_arquivo(pedido_id: int):
-    caminho = config.PASTA_ARQUIVOS / ver_pedido(pedido_id)["arquivo"]
+    return FileResponse(_caminho(ver_pedido(pedido_id)), media_type="application/pdf")
+
+
+@app.get("/pedidos/{pedido_id}/documento")
+def ver_documento(pedido_id: int):
+    """Tamanho das páginas e onde cada item aparece nelas."""
+    pedido = ver_pedido(pedido_id)
+    textos = [i["texto_original"] for i in pedido["itens"]]
+    suspeito = pedido["extracao"] and pedido["extracao"]["texto_suspeito"]
+    paginas, marcas = localizar(_caminho(pedido).read_bytes(), textos + [suspeito] * bool(suspeito))
+    donos = [i["id"] for i in pedido["itens"]] + [None]  # sem dono: é o trecho suspeito
+    return {"paginas": paginas, "marcas": [{"item_id": donos[m.pop("texto")], **m} for m in marcas]}
+
+
+@app.get("/pedidos/{pedido_id}/paginas/{pagina}")
+def ver_pagina(pedido_id: int, pagina: int):
+    imagem = desenhar_pagina(_caminho(ver_pedido(pedido_id)).read_bytes(), pagina)
+    if imagem is None:
+        raise HTTPException(404, "Página não encontrada.")
+    return Response(imagem, media_type="image/png", headers={"Cache-Control": "private, max-age=300"})
+
+
+def _caminho(pedido: dict):
+    caminho = config.PASTA_ARQUIVOS / pedido["arquivo"]
     if not caminho.is_file():
         raise HTTPException(404, "O arquivo original não está mais no disco.")
-    return FileResponse(caminho, media_type="application/pdf")
+    return caminho
 
 
 @app.patch("/pedidos/{pedido_id}")
@@ -152,9 +177,9 @@ def listar_clientes():
 
 
 @app.post("/pedidos/{pedido_id}/aprovar")
-def aprovar(pedido_id: int):
+def aprovar(pedido_id: int, dados: aprovacao.Aprovacao | None = None):
     with app.state.banco.connection() as con:
-        faltas = aprovacao.aprovar(con, pedido_id)
+        faltas = aprovacao.aprovar(con, pedido_id, dados.lembrar if dados else [])
     if faltas:
         raise HTTPException(409, "Ainda não dá para aprovar. " + " ".join(faltas))
     return enviar(pedido_id)
@@ -172,3 +197,22 @@ def recusar(pedido_id: int, recusa: aprovacao.Recusa):
     with app.state.banco.connection() as con:
         aprovacao.recusar(con, pedido_id, recusa)
     return ver_pedido(pedido_id)
+
+
+@app.get("/apelidos")
+def listar_apelidos():
+    with app.state.banco.connection() as con:
+        return aprendizado.listar(con)
+
+
+@app.delete("/apelidos/{apelido_id}")
+def esquecer_apelido(apelido_id: int):
+    with app.state.banco.connection() as con:
+        aprendizado.esquecer(con, apelido_id)
+        return aprendizado.listar(con)
+
+
+@app.get("/resumo")
+def resumo():
+    with app.state.banco.connection() as con:
+        return repositorio.resumo(con)

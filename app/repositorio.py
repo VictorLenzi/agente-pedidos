@@ -69,7 +69,9 @@ def registrar(con: Connection, pedido_id: int, acao: str, depois: dict | None = 
 def listar_pedidos(con: Connection, status: str | None) -> list[dict]:
     return con.execute(
         """SELECT p.id, c.nome AS cliente, p.numero_cliente, p.prazo, p.status, p.numero_erp, p.criado_em,
-                  (SELECT count(*) FROM alertas a WHERE a.pedido_id = p.id AND NOT a.resolvido) AS alertas
+                  (SELECT count(*) FROM pedido_itens i WHERE i.pedido_id = p.id) AS itens,
+                  ARRAY(SELECT a.tipo FROM alertas a WHERE a.pedido_id = p.id AND NOT a.resolvido
+                        ORDER BY a.id) AS alertas
            FROM pedidos p LEFT JOIN clientes c ON c.id = p.cliente_id
            WHERE %(status)s::text IS NULL OR p.status = %(status)s
            ORDER BY p.id DESC LIMIT 100""",
@@ -103,6 +105,17 @@ def buscar_pedido(con: Connection, pedido_id: int) -> dict | None:
            FROM extracoes WHERE pedido_id = %s ORDER BY id DESC LIMIT 1""",
         (pedido_id,),
     ).fetchone()
+    # Como a IA entendeu cada item, antes de escolher o produto.
+    escolhas = con.execute(
+        "SELECT resposta_json->'escolhas' AS escolhas FROM extracoes WHERE pedido_id = %s ORDER BY id DESC LIMIT 1",
+        (pedido_id,)).fetchone()
+    entendeu = {e["item"]: e["interpretacao"] for e in (escolhas and escolhas["escolhas"]) or []}
+    for n, item in enumerate(pedido["itens"]):
+        item["interpretacao"] = entendeu.get(n) or None
+    pedido["etapas"] = {h["acao"]: h["quando"] for h in con.execute(
+        """SELECT acao, max(criado_em) AS quando FROM historico
+           WHERE pedido_id = %s AND acao IN ('extraido', 'aprovado', 'enviado', 'recusado') GROUP BY acao""",
+        (pedido_id,))}
     # Por que o pedido foi recusado, não foi lido ou não foi enviado.
     motivo = con.execute(
         """SELECT depois->>'motivo' AS motivo FROM historico
@@ -124,3 +137,13 @@ def buscar_produtos(con: Connection, busca: str) -> list[dict]:
 
 def listar_produtos(con: Connection) -> list[dict]:
     return con.execute("SELECT codigo, descricao, unidade, estoque, ativo FROM produtos ORDER BY codigo").fetchall()
+
+
+def resumo(con: Connection) -> dict:
+    """Números do topo da lista. As médias consideram os pedidos que a IA conseguiu ler."""
+    return con.execute(
+        """SELECT count(*) FILTER (WHERE status = 'em_conferencia') AS para_conferir,
+                  count(*) FILTER (WHERE status = 'enviado') AS enviados,
+                  (SELECT avg(duracao_ms)::float / 1000 FROM extracoes) AS segundos_por_leitura,
+                  (SELECT avg(custo)::float FROM extracoes) AS custo_por_leitura
+           FROM pedidos""").fetchone()

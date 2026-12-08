@@ -136,7 +136,7 @@ def test_alertas_dos_10_pedidos(api, monkeypatch):
         _, r = enviar(api, caminho.stem)
         tipos = sorted(a["tipo"] for a in r.json()["alertas"])
         assert tipos == sorted(gabarito["alertas_esperados"]), caminho.stem
-    assert api.get("/pedidos").json()[0]["alertas"] == 1
+    assert api.get("/pedidos").json()[0]["alertas"] == ["pedido_duplicado"]
 
 
 def item(texto, quantidade, unidade="KG"):
@@ -384,3 +384,58 @@ def test_erp_nao_aceita_a_mesma_chave_com_outros_dados(erp_falso):
     assert erp.post("/erp/pedidos", json=dados | {"numero_cliente": "2"}, headers=chave).status_code == 409
     assert erp.post("/erp/pedidos", json=dados).status_code == 422
     assert len(erp_falso()) == 1
+
+
+def test_aprovar_ensina_o_apelido(api, monkeypatch, erp_falso):
+    """No segundo pedido, o item que a IA teve de adivinhar já é conhecido."""
+    textos = [item("malha pt 30.1 pent", 10), item("moletom", 5)]
+    responder_gabarito(monkeypatch, "04_abreviacoes", itens=textos)
+    ia_escolhe(monkeypatch, "MM301P-002", None)
+    pedido = enviar(api, "04_abreviacoes")[1].json()
+    malha, moletom = pedido["itens"]
+    api.patch(f"/pedidos/{pedido['id']}/itens/{moletom['id']}", json={"produto_codigo": "MLPEL-001"})
+    pedido = api.get(f"/pedidos/{pedido['id']}").json()
+    # "moletom" sozinho é genérico demais para virar apelido.
+    assert [(a["texto"], a["produto_codigo"], a["troca"]) for a in pedido["aprendizado"]] == [
+        ("malha pt 30.1 pent", "MM301P-002", False)]
+    r = api.post(f"/pedidos/{pedido['id']}/aprovar", json={"lembrar": [malha["id"], moletom["id"]]})
+    assert r.status_code == 200, r.json()
+
+    responder_gabarito(monkeypatch, "04_abreviacoes", numero_cliente="9999", itens=[item("Malha PT  30.1 pent", 20)])
+    monkeypatch.setattr("app.produtos.perguntar", lambda *a: pytest.fail("não devia chamar a IA"))
+    novo = enviar(api, "04_abreviacoes")[1].json()
+    assert (novo["itens"][0]["produto_codigo"], novo["itens"][0]["origem_match"]) == ("MM301P-002", "codigo_cliente")
+    assert novo["aprendizado"] == []
+
+    # Trocar o que já foi aprendido é possível, mas a tela avisa.
+    rota = f"/pedidos/{novo['id']}"
+    r = api.patch(f"{rota}/itens/{novo['itens'][0]['id']}", json={"produto_codigo": "MM301P-001"})
+    assert r.json()["aprendizado"][0]["troca"] is True
+    api.post(f"{rota}/aprovar", json={"lembrar": [novo["itens"][0]["id"]]})
+    [apelido] = [a for a in api.get("/apelidos").json() if a["cliente_id"] == novo["cliente_id"]]
+    assert apelido["produto_codigo"] == "MM301P-001"
+    assert apelido["id"] not in [a["id"] for a in api.delete(f"/apelidos/{apelido['id']}").json()]
+    assert api.delete(f"/apelidos/{apelido['id']}").status_code == 404
+
+
+def test_nao_aprende_sem_a_pessoa_pedir_nem_troca_de_codigo_nosso(api, pronto, erp_falso):
+    antes = api.get("/apelidos").json()
+    r = api.patch(f"/pedidos/{pronto['id']}/itens/{pronto['itens'][0]['id']}", json={"produto_codigo": "MLPEL-001"})
+    assert r.json()["aprendizado"] == []  # o cliente usou o nosso código; a troca vale só para este pedido
+    assert api.post(f"/pedidos/{pronto['id']}/aprovar", json={"lembrar": [pronto["itens"][0]["id"]]}).status_code == 200
+    assert api.get("/apelidos").json() == antes
+
+
+def test_documento_mostra_onde_esta_cada_item(api, monkeypatch):
+    responder_gabarito(monkeypatch, "04_abreviacoes")
+    ia_escolhe(monkeypatch, None, None, None)
+    pedido = enviar(api, "04_abreviacoes")[1].json()
+    doc = api.get(f"/pedidos/{pedido['id']}/documento").json()
+    assert [m["item_id"] for m in doc["marcas"]] == [i["id"] for i in pedido["itens"]]
+    assert api.get(f"/pedidos/{pedido['id']}/paginas/0").content.startswith(b"\x89PNG")
+    assert api.get(f"/pedidos/{pedido['id']}/paginas/1").status_code == 404
+
+
+def test_resumo(api, pronto, erp_falso):
+    assert api.get("/resumo").json() == {
+        "para_conferir": 1, "enviados": 0, "segundos_por_leitura": 0.005, "custo_por_leitura": 0.01}

@@ -6,12 +6,17 @@ from psycopg.errors import UniqueViolation
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, StringConstraints
 
-from app import alertas, erp, repositorio
+from app import alertas, aprendizado, erp, repositorio
 from app.correcoes import NaoPodeMudar, travar
 
 
 class FalhaNoEnvio(Exception):
     pass
+
+
+class Aprovacao(BaseModel):
+    """Itens cujo nome, do jeito que o cliente escreveu, deve ser lembrado."""
+    lembrar: list[int] = []
 
 
 class Recusa(BaseModel):
@@ -42,18 +47,20 @@ def impedimentos(pedido: dict) -> list[str]:
     return motivos
 
 
-def aprovar(con: Connection, pedido_id: int) -> list[str]:
+def aprovar(con: Connection, pedido_id: int, lembrar: list[int]) -> list[str]:
     """Aprova, ou devolve o que falta."""
     travar(con, pedido_id)
     # O estoque e a data podem ter mudado desde a última conferência.
     alertas.gerar(con, pedido_id)
-    if motivos := impedimentos(repositorio.buscar_pedido(con, pedido_id)):
+    pedido = repositorio.buscar_pedido(con, pedido_id)
+    if motivos := impedimentos(pedido):
         return motivos
     try:
         con.execute("UPDATE pedidos SET status = 'aprovado' WHERE id = %s", (pedido_id,))
     except UniqueViolation as erro:
         raise NaoPodeMudar("Este pedido do cliente já foi aprovado em outro registro.") from erro
-    repositorio.registrar(con, pedido_id, "aprovado")
+    aprendidos = aprendizado.lembrar(con, pedido, lembrar)
+    repositorio.registrar(con, pedido_id, "aprovado", {"lembrou": aprendidos} if aprendidos else None)
     return []
 
 

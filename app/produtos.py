@@ -134,7 +134,10 @@ def por_codigo(con: Connection, texto: str) -> dict | None:
 
 
 def por_apelido(con: Connection, cliente_id: int, texto: str) -> dict | None:
-    return _unico(con, SQL_POR_APELIDO, {"cliente_id": cliente_id, "termos": separar_termos(texto)})
+    """O texto inteiro vale mais do que uma palavra solta dele."""
+    inteiro, *palavras = separar_termos(texto)
+    return (_unico(con, SQL_POR_APELIDO, {"cliente_id": cliente_id, "termos": [inteiro]})
+            or _unico(con, SQL_POR_APELIDO, {"cliente_id": cliente_id, "termos": palavras}))
 
 
 def _unico(con: Connection, sql: str, parametros: dict) -> dict | None:
