@@ -115,5 +115,5 @@ Separar 35 pedidos para ajustar o sistema e 15 para o teste final.
 - [x] Nada chega ao ERP sem aprovação
 - [x] O mesmo pedido não entra duas vezes
 - [x] Uma correção é lembrada no pedido seguinte
-- [ ] Os resultados dos testes estão no README, inclusive os erros
+- [x] Os resultados dos testes estão no README, inclusive os erros
 - [ ] Outra pessoa consegue rodar seguindo o README

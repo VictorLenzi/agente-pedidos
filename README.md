@@ -2,9 +2,38 @@
 
 Lê pedidos de compra em PDF com IA, encontra os produtos no cadastro e prepara tudo para uma pessoa aprovar antes de entrar no ERP.
 
-**Em desenvolvimento.** Hoje a API recebe o PDF, extrai os dados com IA, encontra os produtos no cadastro, aponta problemas (estoque, unidade, prazo, pedido repetido) e grava o pedido para conferência. Na tela, a pessoa vê o PDF ao lado dos dados corrige o que for preciso e aprova. Só então o pedido vai para um ERP simulado. O plano completo está em [PLANO.md](PLANO.md).
+**Em desenvolvimento.** Hoje a API recebe o PDF, extrai os dados com IA, encontra os produtos no cadastro, aponta problemas (estoque, unidade, prazo, pedido repetido) e grava o pedido para conferência. Na tela, a pessoa vê o PDF ao lado dos dados, corrige o que for preciso e aprova. Só então o pedido vai para um ERP simulado. O plano completo está em [PLANO.md](PLANO.md).
 
 Todos os dados são fictícios.
+
+## Resultados
+
+Medição de 08/12/2026, com o modelo `claude-haiku-5-5` e pedidos **fictícios**, uma rodada por grupo:
+
+| | Ajuste (35 pedidos) | Prova final (15 pedidos) |
+|---|---|---|
+| Pedidos sem nenhum erro | 35 | 14 |
+| Cliente | 35/35 | 15/15 |
+| Número do pedido | 35/35 | 15/15 |
+| Prazo | 35/35 | **14/15** |
+| Produto | 83/83 | 48/48 |
+| Quantidade | 83/83 | 48/48 |
+| Unidade | 83/83 | 48/48 |
+| Alertas esperados que apareceram | 23/23 | 10/10 |
+| Alertas a mais | 0 | 1 |
+| **Itens errados que passaram sem aviso** | **0** | **0** |
+| Tempo médio de processamento | 3,2 s | 3,9 s |
+| Custo médio de IA | US$ 0,00047 | US$ 0,00058 |
+
+**O erro:** no pedido 40, o prazo "12/02" foi lido como 2 de dezembro, e não 12 de fevereiro. O sistema avisou porque essa data já tinha passado. Se a data trocada caísse no futuro, nenhum alerta apareceria, e só a pessoa na conferência poderia perceber.
+
+**Como ler estes números:**
+
+- São poucos pedidos, e a IA pode responder diferente em outra rodada.
+- Os pedidos e o gabarito foram criados junto com o sistema. Pedidos de clientes reais podem trazer dificuldades que não estão aqui.
+- A linha de itens sem aviso conta produto, quantidade e unidade. O prazo é medido à parte.
+
+Os resultados por pedido estão em [avaliacao/resultados](avaliacao/resultados).
 
 ## Pastas
 
@@ -81,5 +110,3 @@ São 50 pedidos fictícios com gabarito: 35 para ajustar o sistema e 15 guardado
 O número mais importante é o de itens errados que passaram sem aviso: produto, quantidade ou unidade errados, sem alerta naquele item e sem a IA dizer que ficou em dúvida. O resultado completo fica em `avaliacao/resultados/`.
 
 Para medir um pedido só, passe o começo do nome, como `ajuste 14`. Para olhar uma parte de cada vez, há `avaliacao.avaliar_extracao` e `avaliacao.avaliar_produtos`.
-
-**Limite:** os pedidos e o gabarito foram criados junto com o sistema. Pedidos de clientes reais podem trazer dificuldades que não estão aqui.
