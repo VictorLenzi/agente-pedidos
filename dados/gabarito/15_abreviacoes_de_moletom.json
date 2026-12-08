@@ -1,0 +1,28 @@
+{
+  "arquivo": "15_abreviacoes_de_moletom.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-101",
+  "prazo": "2027-02-12",
+  "itens": [
+    {
+      "texto_original": "mol 3c pel mesc",
+      "produto_codigo": "MLPEL-010",
+      "quantidade": 35,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "mol 2c s/ pel pto",
+      "produto_codigo": "MLSPEL-002",
+      "quantidade": 80,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "mol 3c pel royal",
+      "produto_codigo": "MLPEL-022",
+      "quantidade": 50,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

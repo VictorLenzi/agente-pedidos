@@ -1,0 +1,23 @@
+{
+  "arquivo": "46_descricao_vaga.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4543",
+  "prazo": "2027-02-18",
+  "itens": [
+    {
+      "texto_original": "Malha preta",
+      "produto_codigo": null,
+      "quantidade": 50,
+      "unidade": "KG",
+      "ambiguo": true
+    },
+    {
+      "texto_original": "Ribana 2x1 preta",
+      "produto_codigo": "RB2X1-002",
+      "quantidade": 10,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

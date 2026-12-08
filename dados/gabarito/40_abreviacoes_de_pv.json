@@ -1,0 +1,28 @@
+{
+  "arquivo": "40_abreviacoes_de_pv.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4541",
+  "prazo": "2027-02-12",
+  "itens": [
+    {
+      "texto_original": "malha pv 30 mesc",
+      "produto_codigo": "MMPV30-010",
+      "quantidade": 95,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "malha pv 30 verde band",
+      "produto_codigo": "MMPV30-041",
+      "quantidade": 45,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "malha card 30.1 bca",
+      "produto_codigo": "MM301C-001",
+      "quantidade": 130,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

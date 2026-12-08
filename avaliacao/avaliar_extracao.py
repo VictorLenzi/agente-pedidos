@@ -3,16 +3,16 @@
 ATENÇÃO: faz uma chamada paga à IA por pedido.
 Uso: python -m avaliacao.avaliar_extracao [começo do nome, ex.: 01]
 """
-import json
 import re
 import sys
 from collections import Counter
 from datetime import date
 
-from app.config import MODELO_IA, RAIZ
+from app.config import MODELO_IA
 from app.extracao import extrair
 from app.ia import FalhaNaIA
 from app.leitor_pdf import ler_texto
+from avaliacao import gabaritos
 
 # Data fixa, para "22/01" significar sempre 2027 neste teste.
 RECEBIDO_EM = date(2026, 12, 8)
@@ -20,7 +20,7 @@ RECEBIDO_EM = date(2026, 12, 8)
 
 def comparar(pedido, gabarito):
     """Devolve (campo, acertou, veio, esperado) para cada campo."""
-    cnpj = re.sub(r"\D", "", pedido.cliente_cnpj or "")
+    cnpj = re.sub(r"\D", "", pedido.cliente_cnpj or "") or None
     prazo = pedido.prazo.isoformat() if pedido.prazo else None
     suspeito = "texto_suspeito" in gabarito["alertas_esperados"]
     pares = [
@@ -43,19 +43,19 @@ def comparar(pedido, gabarito):
 def main():
     filtro = sys.argv[1] if len(sys.argv) > 1 else ""
     certos, total, custo, falhas = Counter(), Counter(), 0.0, 0
-    for caminho in sorted((RAIZ / "dados/gabarito").glob(f"{filtro}*.json")):
-        gabarito = json.loads(caminho.read_text(encoding="utf-8"))
-        texto = ler_texto((RAIZ / "dados/pedidos" / gabarito["arquivo"]).read_bytes())
+    for gabarito in gabaritos.ler("ajuste", filtro):
+        nome = gabarito["arquivo"]
+        texto = ler_texto(gabaritos.ler_pdf(gabarito))
         try:
             extracao = extrair(texto, RECEBIDO_EM)
         except FalhaNaIA as erro:
-            print(f"FALHOU  {caminho.stem}: {erro}")
+            print(f"FALHOU  {nome}: {erro}")
             falhas += 1
             continue
         custo += extracao.custo or 0
         resultado = comparar(extracao.dados, gabarito)
         erros = [r for r in resultado if not r[1]]
-        print(f"{'ok     ' if not erros else 'ERROS  '} {caminho.stem}")
+        print(f"{'ok     ' if not erros else 'ERROS  '} {nome}")
         for campo, _, veio, esperado in erros:
             print(f"          {campo}: veio {veio!r}, esperado {esperado!r}")
         for campo, acertou, _, _ in resultado:

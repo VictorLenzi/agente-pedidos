@@ -1,11 +1,11 @@
 """Testa a busca de produtos no cadastro. Só lê o banco, não altera nada."""
-import json
-
 import psycopg
 import pytest
 from psycopg.rows import dict_row
 
 from app import config, produtos
+from app.repositorio import buscar_cliente
+from avaliacao import gabaritos
 
 pytestmark = pytest.mark.skipif(not config.DATABASE_URL, reason="DATABASE_URL não configurada")
 
@@ -45,9 +45,13 @@ def test_consulta_2_por_apelido(con, cnpj, texto, esperado):
 
 
 def test_produto_certo_esta_entre_os_candidatos(con):
-    """Se o certo não chegar até a IA, ela não tem como acertar."""
-    for caminho in (config.RAIZ / "dados/gabarito").glob("*.json"):
-        for item in json.loads(caminho.read_text(encoding="utf-8"))["itens"]:
-            achado = produtos.procurar_no_banco(con, None, [item["texto_original"]])[0]
+    """Se o certo não chegar até a IA, ela não tem como acertar.
+
+    Só com os pedidos de ajuste: mudar a busca por causa da prova final seria colar.
+    """
+    for gabarito in gabaritos.ler("ajuste"):
+        cliente_id = buscar_cliente(con, gabarito["cliente_cnpj"])
+        for item in gabarito["itens"]:
+            achado = produtos.procurar_no_banco(con, cliente_id, [item["texto_original"]])[0]
             if item["produto_codigo"] and achado.produto_id is None:
-                assert item["produto_codigo"] in [c["codigo"] for c in achado.candidatos]
+                assert item["produto_codigo"] in [c["codigo"] for c in achado.candidatos], item["texto_original"]

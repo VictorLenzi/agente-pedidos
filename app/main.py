@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app import aprendizado, aprovacao, config, correcoes, repositorio
+from app import alertas, aprendizado, aprovacao, config, correcoes, repositorio
 from app.extracao import extrair
 from app.ia import FalhaNaIA
 from app.leitor_pdf import PdfInvalido, desenhar_pagina, ler_texto, localizar
@@ -67,7 +67,7 @@ def receber_pedido(arquivo: UploadFile):
         pedido_id = repositorio.criar_pedido(con, nome, hash_arquivo)
     try:
         # As chamadas à IA demoram, por isso nenhuma conexão com o banco fica aberta durante elas.
-        extracao = extrair(texto, recebido_em=date.today())
+        extracao = extrair(texto, recebido_em=alertas.hoje())
         with banco.connection() as con:
             cliente_id = repositorio.buscar_cliente(con, extracao.dados.cliente_cnpj)
             produtos = procurar_no_banco(con, cliente_id, [i.texto_original for i in extracao.dados.itens])

@@ -1,0 +1,24 @@
+{
+  "arquivo": "28_sem_cnpj.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": null,
+  "numero_cliente": "TR-104",
+  "prazo": "2027-02-17",
+  "itens": [
+    {
+      "texto_original": "Moletom 3 cabos peluciado branco",
+      "produto_codigo": "MLPEL-001",
+      "quantidade": 45,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Cordão chato 8mm branco",
+      "produto_codigo": "CD08-001",
+      "quantidade": 120,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": [
+    "cliente_nao_encontrado"
+  ]
+}

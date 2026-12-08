@@ -1,0 +1,24 @@
+{
+  "arquivo": "30_caixa_de_botoes.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-793",
+  "prazo": "2027-02-02",
+  "itens": [
+    {
+      "texto_original": "Botão 4 furos 18mm branco",
+      "produto_codigo": "BT18-001",
+      "quantidade": 3,
+      "unidade": "OUTRA"
+    },
+    {
+      "texto_original": "Piquet 30.1 penteado branco",
+      "produto_codigo": "PQ301-001",
+      "quantidade": 80,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "unidade_diferente"
+  ]
+}

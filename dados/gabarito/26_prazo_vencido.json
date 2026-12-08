@@ -1,0 +1,24 @@
+{
+  "arquivo": "26_prazo_vencido.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4522",
+  "prazo": "2026-11-30",
+  "itens": [
+    {
+      "texto_original": "MM301P-041 Meia Malha 30.1 Penteada Verde Bandeira",
+      "produto_codigo": "MM301P-041",
+      "quantidade": 70,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "RB1X1-041 Ribana 1x1 30.1 Penteada Verde Bandeira",
+      "produto_codigo": "RB1X1-041",
+      "quantidade": 9,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "prazo_vencido"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "arquivo": "50_reenvio_com_mudanca.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-120",
+  "prazo": "2027-02-24",
+  "itens": [
+    {
+      "texto_original": "moletom 3 cabos peluciado preto",
+      "produto_codigo": "MLPEL-002",
+      "quantidade": 95,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "moletom 2 cabos sem pelúcia cinza mescla",
+      "produto_codigo": "MLSPEL-010",
+      "quantidade": 55,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "pedido_duplicado"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "arquivo": "14_abreviacoes_de_cor.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4511",
+  "prazo": "2027-01-29",
+  "itens": [
+    {
+      "texto_original": "mm 30.1 pent bco",
+      "produto_codigo": "MM301P-001",
+      "quantidade": 110,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "mm 30.1 pent verm",
+      "produto_codigo": "MM301P-031",
+      "quantidade": 40,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "mm 30.1 card pto",
+      "produto_codigo": "MM301C-002",
+      "quantidade": 65,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

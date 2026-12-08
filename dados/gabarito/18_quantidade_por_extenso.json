@@ -1,0 +1,22 @@
+{
+  "arquivo": "18_quantidade_por_extenso.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-011",
+  "prazo": "2027-02-01",
+  "itens": [
+    {
+      "texto_original": "suedine 30.1 penteado azul royal",
+      "produto_codigo": "SD301-022",
+      "quantidade": 25,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "meia malha 30.1 penteada amarela",
+      "produto_codigo": "MM301P-051",
+      "quantidade": 40,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

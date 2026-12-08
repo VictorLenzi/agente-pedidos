@@ -1,0 +1,29 @@
+{
+  "arquivo": "13_email_com_historico.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-010",
+  "prazo": "2027-01-29",
+  "itens": [
+    {
+      "texto_original": "suedine 30.1 vermelho",
+      "produto_codigo": "SD301-031",
+      "quantidade": 40,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "ribana 1x1 vermelha",
+      "produto_codigo": "RB1X1-031",
+      "quantidade": 8,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "meia malha branca",
+      "produto_codigo": null,
+      "quantidade": 20,
+      "unidade": "KG",
+      "ambiguo": true
+    }
+  ],
+  "alertas_esperados": []
+}

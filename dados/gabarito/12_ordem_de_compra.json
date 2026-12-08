@@ -1,0 +1,34 @@
+{
+  "arquivo": "12_ordem_de_compra.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-100",
+  "prazo": "2027-02-10",
+  "itens": [
+    {
+      "texto_original": "Moletom peluciado 3 cabos azul marinho",
+      "produto_codigo": "MLPEL-021",
+      "quantidade": 140,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Moletom peluciado 3 cabos vermelho",
+      "produto_codigo": "MLPEL-031",
+      "quantidade": 60,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Cordão chato 8mm branco",
+      "produto_codigo": "CD08-001",
+      "quantidade": 400,
+      "unidade": "M"
+    },
+    {
+      "texto_original": "Elástico 30mm branco",
+      "produto_codigo": "EL30-001",
+      "quantidade": 250,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": []
+}

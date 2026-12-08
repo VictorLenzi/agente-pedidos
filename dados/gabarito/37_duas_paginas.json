@@ -1,0 +1,100 @@
+{
+  "arquivo": "37_duas_paginas.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4540",
+  "prazo": "2027-02-09",
+  "itens": [
+    {
+      "texto_original": "Meia malha 30.1 penteada branca",
+      "produto_codigo": "MM301P-001",
+      "quantidade": 100,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 30.1 penteada preta",
+      "produto_codigo": "MM301P-002",
+      "quantidade": 95,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 30.1 penteada azul marinho",
+      "produto_codigo": "MM301P-021",
+      "quantidade": 60,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 30.1 cardada branca",
+      "produto_codigo": "MM301C-001",
+      "quantidade": 120,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 30.1 cardada azul royal",
+      "produto_codigo": "MM301C-022",
+      "quantidade": 45,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 24.1 penteada vermelha",
+      "produto_codigo": "MM241P-031",
+      "quantidade": 35,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 24.1 penteada verde bandeira",
+      "produto_codigo": "MM241P-041",
+      "quantidade": 30,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha PV 30.1 preta",
+      "produto_codigo": "MMPV30-002",
+      "quantidade": 80,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Ribana 1x1 30.1 penteada branca",
+      "produto_codigo": "RB1X1-001",
+      "quantidade": 14,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Ribana 1x1 30.1 penteada preta",
+      "produto_codigo": "RB1X1-002",
+      "quantidade": 13,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Ribana 2x1 30.1 penteada azul marinho",
+      "produto_codigo": "RB2X1-021",
+      "quantidade": 9,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Suedine 30.1 penteado preto",
+      "produto_codigo": "SD301-002",
+      "quantidade": 28,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Piquet 30.1 penteado amarelo canário",
+      "produto_codigo": "PQ301-051",
+      "quantidade": 22,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Linha de costura 120 branca",
+      "produto_codigo": "LN120-001",
+      "quantidade": 36,
+      "unidade": "UN"
+    },
+    {
+      "texto_original": "Elástico 30mm branco",
+      "produto_codigo": "EL30-001",
+      "quantidade": 180,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": []
+}

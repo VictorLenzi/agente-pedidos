@@ -1,0 +1,22 @@
+{
+  "arquivo": "16_so_o_codigo_do_cliente.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-790",
+  "prazo": "2027-01-21",
+  "itens": [
+    {
+      "texto_original": "VS-1002",
+      "produto_codigo": "PQ301-001",
+      "quantidade": 120,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "VS-2005",
+      "produto_codigo": "BT18-001",
+      "quantidade": 2000,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": []
+}

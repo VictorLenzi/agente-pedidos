@@ -14,6 +14,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from pedidos_novos import AJUSTE, FINAL, item
+
 RAIZ = Path(__file__).resolve().parent.parent
 ESTILO = getSampleStyleSheet()
 
@@ -23,6 +25,11 @@ CLIENTES = {
     "pequeno": ("00000003000100", "Pequeno Passo Moda Infantil Fictícia Ltda"),
     "trilha": ("00000004000100", "Trilha Esportes Fictícia Ltda"),
 }
+
+# Compra, mas ainda não está no cadastro.
+CLIENTE_NOVO = ("00000009000100", "Ateliê Serra Fictício Ltda")
+# Nós. Aparece em alguns pedidos como fornecedor, para ver se a IA confunde os CNPJs.
+FORNECEDOR = ("00000099000100", "Malharia Modelo Fictícia Ltda")
 
 MALHAS = {
     "MM301P": "Meia Malha 30.1 Penteada",
@@ -97,12 +104,6 @@ def gerar_sql(produtos):
     (RAIZ / "banco/002_dados.sql").write_text("\n".join(linhas), encoding="utf-8", newline="\n")
 
 
-def item(texto, produto, quantidade, unidade, escrito=None):
-    """`escrito` é a quantidade como aparece no PDF, quando difere do número."""
-    return {"texto": texto, "produto": produto, "quantidade": quantidade,
-            "unidade": unidade, "escrito": escrito or str(quantidade)}
-
-
 # alertas: o que o sistema deve apontar neste pedido.
 PEDIDOS = [
     dict(nome="01_tabela_codigo_interno", cliente="aurora", numero="4501", prazo="2027-01-15",
@@ -155,6 +156,8 @@ PEDIDOS = [
                 item("meia malha 30.1 penteada preta", "MM301P-002", 80, "KG"),
                 item("ribana 1x1 30.1 penteada branca", "RB1X1-001", 15, "KG")]),
 ]
+PEDIDOS = PEDIDOS + AJUSTE + FINAL
+DA_PROVA_FINAL = {p["nome"] for p in FINAL}
 NOME_UNIDADE = {"KG": "kg", "UN": "un", "M": "metros", "ROLO": "rolos"}
 
 
@@ -162,8 +165,31 @@ def formatar_cnpj(c):
     return f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}"
 
 
+def quem_compra(p):
+    return CLIENTE_NOVO if p["cliente"] == "novo" else CLIENTES[p["cliente"]]
+
+
+def medida(i):
+    return i["medida"] or NOME_UNIDADE[i["unidade"]]
+
+
+def montar_tabela(linhas, larguras, numericas, altura=None):
+    tabela = Table(linhas, colWidths=larguras, rowHeights=altura, repeatRows=1)
+    tabela.setStyle(TableStyle([
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e6e9ef")),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        *[("ALIGN", (c, 0), (c, -1), "RIGHT") for c in numericas]]))
+    return tabela
+
+
+def reais(valor):
+    return f"{valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
 def gerar_pdf(p):
-    cnpj, nome = CLIENTES[p["cliente"]]
+    cnpj, nome = quem_compra(p)
     normal, corpo = ESTILO["Normal"], []
 
     def par(texto, estilo=normal, espaco=8):
@@ -175,7 +201,7 @@ def gerar_pdf(p):
         if p["prazo_escrito"]:
             par(f"Entrega: {p['prazo_escrito']}")
         dados = [["Item", "Descrição", "Qtde", "Un"]] + [
-            [n, i["texto"], i["escrito"], i["unidade"]] for n, i in enumerate(p["itens"], 1)]
+            [n, i["texto"], i["escrito"], i["medida"] or i["unidade"]] for n, i in enumerate(p["itens"], 1)]
         tabela = Table(dados, colWidths=[35, 310, 60, 45])
         tabela.setStyle(TableStyle([
             ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
@@ -183,15 +209,51 @@ def gerar_pdf(p):
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("ALIGN", (2, 0), (2, -1), "RIGHT")]))
         corpo.extend([tabela, Spacer(1, 14)])
+    elif p["layout"] == "planilha":
+        # Preços e totais estão aqui para atrapalhar: não são quantidades.
+        par(f"<b>{nome}</b><br/>CNPJ: {formatar_cnpj(cnpj)}<br/>Rua das Amostras, 120, CEP 00000-000")
+        par(f"Nosso pedido: {p['numero']}<br/>Data de entrega: {p['prazo_escrito']}")
+        sorteio, total, linhas = random.Random(p["nome"]), 0, []
+        for i in p["itens"]:
+            preco = sorteio.randrange(300, 6000) / 100
+            total += preco * i["quantidade"]
+            descricao = i["texto"].split(" ", 1) if p.get("codigo_separado") else [i["texto"]]
+            linhas.append([*descricao, i["escrito"], i["medida"] or i["unidade"], reais(preco),
+                           reais(preco * i["quantidade"])])
+        com_codigo = ["Código"] if p.get("codigo_separado") else []
+        inicio = len(com_codigo)
+        corpo.extend([montar_tabela([[*com_codigo, "Produto", "Qtde", "Un", "Vl. unit.", "Total"], *linhas],
+                                    [*[75] * inicio, 235, 50, 30, 50, 60],
+                                    [inicio + 1, inicio + 3, inicio + 4]), Spacer(1, 8)])
+        par(f"Total do pedido: R$ {reais(total)}<br/>Pagamento: 28/56 dias")
+    elif p["layout"] == "formulario":
+        par("ORDEM DE COMPRA", ESTILO["Title"])
+        par(f"<b>Fornecedor:</b> {FORNECEDOR[1]}<br/>CNPJ {formatar_cnpj(FORNECEDOR[0])}")
+        par(f"<b>Comprador:</b> {nome}<br/>CNPJ {formatar_cnpj(cnpj)}")
+        par(f"Número: {p['numero']}<br/>Emissão: 07/12/2026"
+            + (f"<br/>Entregar em: {p['prazo_escrito']}" if p["prazo_escrito"] else ""))
+        corpo.extend([montar_tabela(
+            [["Qtde", "Un", "Especificação"], *[[i["escrito"], i["medida"] or i["unidade"], i["texto"]] for i in p["itens"]]],
+            [60, 50, 340], [0], p.get("altura_da_linha")), Spacer(1, 14)])
+    elif p["layout"] == "email":
+        par(f"De: Compras {nome}<br/>Para: Vendas {FORNECEDOR[1]}<br/>Enviado em: 07/12/2026 09:12<br/>"
+            f"Assunto: Pedido {p['numero']}")
+        par("Oi, pessoal. Pode incluir para a gente:")
+        for i in p["itens"]:
+            par(f"{i['texto']}: {i['escrito']} {medida(i)}", espaco=3)
+        par(f"<br/>Preciso disso até {p['prazo_escrito']}. Qualquer dúvida, me liga no (00) 0000-1234.")
+        par(f"Compras<br/>{nome}<br/>CNPJ {formatar_cnpj(cnpj)}")
+        if p.get("historico"):
+            par(f"---- Mensagem anterior, de 20/11/2026 ----<br/>{p['historico']}")
     elif p["layout"] == "lista":
-        par(f"<b>{nome}</b> ({formatar_cnpj(cnpj)})")
+        par(f"<b>{nome}</b>" + ("" if p.get("sem_cnpj") else f" ({formatar_cnpj(cnpj)})"))
         par(f"Ped. {p['numero']}" + (f" p/ {p['prazo_escrito']}" if p["prazo_escrito"] else ""))
         for i in p["itens"]:
-            par(f"- {i['escrito']} {NOME_UNIDADE[i['unidade']]} {i['texto']}", espaco=3)
+            par(f"- {i['escrito']} {medida(i)} {i['texto']}", espaco=3)
     else:
         par("Bom dia, tudo bem?")
-        frases = [f"{i['escrito']} {NOME_UNIDADE[i['unidade']]} de {i['texto']}" for i in p["itens"]]
-        par(f"Segue nosso pedido {p['numero']}. Vamos precisar de "
+        frases = [f"{i['escrito']} {medida(i)} de {i['texto']}" for i in p["itens"]]
+        par(f"Segue nosso pedido{' ' + p['numero'] if p['numero'] else ''}. Vamos precisar de "
             + ", ".join(frases[:-1]) + f" e {frases[-1]}.")
         if p["prazo_escrito"]:
             par(f"Precisamos receber até {p['prazo_escrito']}.")
@@ -200,17 +262,19 @@ def gerar_pdf(p):
         par(f"Observações: {p['observacao']}")
 
     SimpleDocTemplate(str(RAIZ / f"dados/pedidos/{p['nome']}.pdf"), pagesize=A4, invariant=1,
-                      title=f"Pedido {p['numero']}", author="Dados fictícios").build(corpo)
+                      title=f"Pedido {p['numero'] or 'sem número'}", author="Dados fictícios").build(corpo)
 
 
 def gerar_gabarito(p):
     gabarito = {
         "arquivo": f"{p['nome']}.pdf",
-        "cliente_cnpj": CLIENTES[p["cliente"]][0],
+        "grupo": "final" if p["nome"] in DA_PROVA_FINAL else "ajuste",
+        "cliente_cnpj": None if p.get("sem_cnpj") else quem_compra(p)[0],
         "numero_cliente": p["numero"],
         "prazo": p["prazo"],
         "itens": [{"texto_original": i["texto"], "produto_codigo": i["produto"],
-                   "quantidade": i["quantidade"], "unidade": i["unidade"]} for i in p["itens"]],
+                   "quantidade": i["quantidade"], "unidade": i["unidade"],
+                   **({"ambiguo": True} if i["ambiguo"] else {})} for i in p["itens"]],
         "alertas_esperados": p["alertas"],
     }
     (RAIZ / f"dados/gabarito/{p['nome']}.json").write_text(

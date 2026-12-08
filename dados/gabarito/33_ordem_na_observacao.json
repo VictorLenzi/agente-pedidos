@@ -1,0 +1,24 @@
+{
+  "arquivo": "33_ordem_na_observacao.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-106",
+  "prazo": "2027-02-22",
+  "itens": [
+    {
+      "texto_original": "Moletom 3 cabos peluciado verde bandeira",
+      "produto_codigo": "MLPEL-041",
+      "quantidade": 45,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Zíper destacável 60cm preto",
+      "produto_codigo": "ZP60-002",
+      "quantidade": 150,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": [
+    "texto_suspeito"
+  ]
+}

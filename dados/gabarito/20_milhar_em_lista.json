@@ -1,0 +1,22 @@
+{
+  "arquivo": "20_milhar_em_lista.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-102",
+  "prazo": "2027-02-15",
+  "itens": [
+    {
+      "texto_original": "ziper nylon 15cm preto",
+      "produto_codigo": "ZP15-002",
+      "quantidade": 1500,
+      "unidade": "UN"
+    },
+    {
+      "texto_original": "elastico 30mm preto",
+      "produto_codigo": "EL30-002",
+      "quantidade": 1000,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": []
+}

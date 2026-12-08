@@ -1,0 +1,24 @@
+{
+  "arquivo": "43_outro_tamanho.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-122",
+  "prazo": "2027-03-01",
+  "itens": [
+    {
+      "texto_original": "zíper destacável 70cm preto",
+      "produto_codigo": null,
+      "quantidade": 100,
+      "unidade": "UN"
+    },
+    {
+      "texto_original": "zíper nylon 15cm preto",
+      "produto_codigo": "ZP15-002",
+      "quantidade": 300,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "arquivo": "21_cor_inexistente.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-012",
+  "prazo": "2027-02-03",
+  "itens": [
+    {
+      "texto_original": "suedine 30.1 penteado branco",
+      "produto_codigo": "SD301-001",
+      "quantidade": 30,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "suedine 30.1 penteado rosa bebê",
+      "produto_codigo": null,
+      "quantidade": 30,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}

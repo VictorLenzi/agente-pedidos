@@ -120,7 +120,7 @@ def test_recusa_arquivo_que_nao_e_pdf(api):
     assert api.get("/pedidos/999").status_code == 404
 
 
-def test_alertas_dos_10_pedidos(api, monkeypatch):
+def test_alertas_dos_50_pedidos(api, monkeypatch):
     """Envia todos em ordem, com a IA falsa respondendo o gabarito, e confere os alertas."""
     for caminho in sorted((config.RAIZ / "dados/gabarito").glob("*.json")):
         gabarito = ler_gabarito(caminho.stem)
@@ -135,7 +135,8 @@ def test_alertas_dos_10_pedidos(api, monkeypatch):
         monkeypatch.setattr("app.produtos.perguntar", perguntar)
         _, r = enviar(api, caminho.stem)
         tipos = sorted(a["tipo"] for a in r.json()["alertas"])
-        assert tipos == sorted(gabarito["alertas_esperados"]), caminho.stem
+        vagos = ["produto_nao_encontrado" for i in gabarito["itens"] if i.get("ambiguo")]  # aqui a IA não escolheu
+        assert tipos == sorted(gabarito["alertas_esperados"] + vagos), caminho.stem
     assert api.get("/pedidos").json()[0]["alertas"] == ["pedido_duplicado"]
 
 

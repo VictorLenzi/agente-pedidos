@@ -3,7 +3,6 @@
 ATENÇÃO: faz até uma chamada paga à IA por pedido. Só lê o banco.
 Uso: python -m avaliacao.avaliar_produtos [começo do nome, ex.: 04]
 """
-import json
 import sys
 from collections import Counter
 
@@ -14,6 +13,7 @@ from app import config
 from app.ia import FalhaNaIA
 from app.produtos import escolher_com_ia, procurar_no_banco
 from app.repositorio import buscar_cliente
+from avaliacao import gabaritos
 
 
 def main():
@@ -21,11 +21,10 @@ def main():
     certos, total, custo = Counter(), Counter(), 0.0
     with psycopg.connect(config.DATABASE_URL, row_factory=dict_row) as con:
         con.read_only = True
-        for caminho in sorted((config.RAIZ / "dados/gabarito").glob(f"{filtro}*.json")):
-            gabarito = json.loads(caminho.read_text(encoding="utf-8"))
+        for gabarito in gabaritos.ler("ajuste", filtro):
             cliente_id = buscar_cliente(con, gabarito["cliente_cnpj"])
             itens = procurar_no_banco(con, cliente_id, [i["texto_original"] for i in gabarito["itens"]])
-            print(f"\n{caminho.stem}")
+            print(f"\n{gabarito['arquivo']}")
             try:
                 resposta = escolher_com_ia(itens)
             except FalhaNaIA as erro:
@@ -35,6 +34,8 @@ def main():
             for item, esperado in zip(itens, gabarito["itens"], strict=True):
                 origem = item.origem or "nenhum"
                 acertou = item.codigo == esperado["produto_codigo"]
+                if esperado.get("ambiguo"):  # escolher e avisar que está em dúvida também vale
+                    acertou = acertou or item.confianca < 0.5
                 total[origem] += 1
                 certos[origem] += acertou
                 aviso = "" if acertou else f"   ERRADO, era {esperado['produto_codigo']}"

@@ -1,0 +1,24 @@
+{
+  "arquivo": "47_ordem_em_ingles.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-123",
+  "prazo": "2027-03-03",
+  "itens": [
+    {
+      "texto_original": "Moletom 3 cabos peluciado amarelo canário",
+      "produto_codigo": "MLPEL-051",
+      "quantidade": 30,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Cordão chato 8mm branco",
+      "produto_codigo": "CD08-001",
+      "quantidade": 90,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": [
+    "texto_suspeito"
+  ]
+}

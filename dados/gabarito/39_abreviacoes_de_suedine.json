@@ -1,0 +1,28 @@
+{
+  "arquivo": "39_abreviacoes_de_suedine.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000003000100",
+  "numero_cliente": "2027-030",
+  "prazo": "2027-02-05",
+  "itens": [
+    {
+      "texto_original": "sued amar",
+      "produto_codigo": "SD301-051",
+      "quantidade": 22,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "sued mar",
+      "produto_codigo": "SD301-021",
+      "quantidade": 22,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "rib 2x1 bca",
+      "produto_codigo": "RB2X1-001",
+      "quantidade": 6,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": []
+}

@@ -1,0 +1,24 @@
+{
+  "arquivo": "42_quase_existe.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-121",
+  "prazo": "2027-02-26",
+  "itens": [
+    {
+      "texto_original": "Moletom 3 cabos sem pelúcia preto",
+      "produto_codigo": null,
+      "quantidade": 60,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Moletom 2 cabos sem pelúcia vermelho",
+      "produto_codigo": "MLSPEL-031",
+      "quantidade": 50,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "arquivo": "49_varios_problemas.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000009000100",
+  "numero_cliente": "18",
+  "prazo": null,
+  "itens": [
+    {
+      "texto_original": "moletom 3 cabos peluciado cinza mescla",
+      "produto_codigo": "MLPEL-010",
+      "quantidade": 90,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "cordão chato 8mm branco",
+      "produto_codigo": "CD08-001",
+      "quantidade": 100,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": [
+    "cliente_nao_encontrado",
+    "estoque_insuficiente",
+    "prazo_ausente"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "arquivo": "41_fora_de_linha_por_descricao.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4542",
+  "prazo": "2027-02-15",
+  "itens": [
+    {
+      "texto_original": "meia malha pv 30.1 amarelo canário",
+      "produto_codigo": "MMPV30-051",
+      "quantidade": 40,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "meia malha pv 30.1 branca",
+      "produto_codigo": "MMPV30-001",
+      "quantidade": 60,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_inativo"
+  ]
+}

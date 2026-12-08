@@ -1,0 +1,24 @@
+{
+  "arquivo": "17_codigo_de_cliente_desconhecido.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-791",
+  "prazo": "2027-01-26",
+  "itens": [
+    {
+      "texto_original": "VS-1001 TECIDO POLO MARINHO",
+      "produto_codigo": "PQ301-021",
+      "quantidade": 60,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "VS-3050 TECIDO DRY PRETO",
+      "produto_codigo": null,
+      "quantidade": 45,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}

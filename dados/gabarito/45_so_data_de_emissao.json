@@ -1,0 +1,24 @@
+{
+  "arquivo": "45_so_data_de_emissao.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-811",
+  "prazo": null,
+  "itens": [
+    {
+      "texto_original": "Piquet 30.1 penteado azul marinho",
+      "produto_codigo": "PQ301-021",
+      "quantidade": 90,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Piquet 30.1 penteado vermelho",
+      "produto_codigo": "PQ301-031",
+      "quantidade": 35,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "prazo_ausente"
+  ]
+}

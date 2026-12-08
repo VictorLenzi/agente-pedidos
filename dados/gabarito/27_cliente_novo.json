@@ -1,0 +1,24 @@
+{
+  "arquivo": "27_cliente_novo.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000009000100",
+  "numero_cliente": "17",
+  "prazo": "2027-01-19",
+  "itens": [
+    {
+      "texto_original": "Suedine 30.1 penteado cinza mescla",
+      "produto_codigo": "SD301-010",
+      "quantidade": 25,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Linha de costura 120 preta",
+      "produto_codigo": "LN120-002",
+      "quantidade": 12,
+      "unidade": "UN"
+    }
+  ],
+  "alertas_esperados": [
+    "cliente_nao_encontrado"
+  ]
+}

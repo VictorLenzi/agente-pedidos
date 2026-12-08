@@ -68,9 +68,18 @@ Os testes não chamam a IA de verdade:
 
 Os testes da API são pulados sem a variável `DATABASE_URL_TESTE`. O banco indicado nela é apagado a cada execução.
 
-A avaliação chama a IA e tem custo. Para um pedido só, passe o começo do nome:
+## Medir
+
+São 50 pedidos fictícios com gabarito: 35 para ajustar o sistema e 15 guardados para a prova final, que não podem influenciar nenhuma instrução ou regra. A medição envia cada PDF para a API de verdade, em um espaço separado do banco, e compara o resultado com o gabarito.
+
+**Chama a IA e tem custo.**
 
 ```powershell
-.venv\Scripts\python -m avaliacao.avaliar_extracao 01
-.venv\Scripts\python -m avaliacao.avaliar_produtos 04
+.venv\Scripts\python -m avaliacao.avaliar_tudo ajuste
 ```
+
+O número mais importante é o de itens errados que passaram sem aviso: produto, quantidade ou unidade errados, sem alerta naquele item e sem a IA dizer que ficou em dúvida. O resultado completo fica em `avaliacao/resultados/`.
+
+Para medir um pedido só, passe o começo do nome, como `ajuste 14`. Para olhar uma parte de cada vez, há `avaliacao.avaliar_extracao` e `avaliacao.avaliar_produtos`.
+
+**Limite:** os pedidos e o gabarito foram criados junto com o sistema. Pedidos de clientes reais podem trazer dificuldades que não estão aqui.

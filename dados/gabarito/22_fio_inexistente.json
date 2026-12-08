@@ -1,0 +1,24 @@
+{
+  "arquivo": "22_fio_inexistente.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000001000100",
+  "numero_cliente": "4521",
+  "prazo": "2027-01-25",
+  "itens": [
+    {
+      "texto_original": "Meia malha 30.1 penteada preta",
+      "produto_codigo": "MM301P-002",
+      "quantidade": 100,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Meia malha 40.1 penteada preta",
+      "produto_codigo": null,
+      "quantidade": 60,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}

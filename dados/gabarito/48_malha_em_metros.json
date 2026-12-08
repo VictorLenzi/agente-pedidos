@@ -1,0 +1,24 @@
+{
+  "arquivo": "48_malha_em_metros.pdf",
+  "grupo": "final",
+  "cliente_cnpj": "00000002000100",
+  "numero_cliente": "OC-812",
+  "prazo": "2027-02-16",
+  "itens": [
+    {
+      "texto_original": "piquet azul royal",
+      "produto_codigo": "PQ301-022",
+      "quantidade": 120,
+      "unidade": "M"
+    },
+    {
+      "texto_original": "elástico 30mm branco",
+      "produto_codigo": "EL30-001",
+      "quantidade": 500,
+      "unidade": "M"
+    }
+  ],
+  "alertas_esperados": [
+    "unidade_diferente"
+  ]
+}

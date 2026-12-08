@@ -1,0 +1,24 @@
+{
+  "arquivo": "23_tecido_inexistente.pdf",
+  "grupo": "ajuste",
+  "cliente_cnpj": "00000004000100",
+  "numero_cliente": "TR-103",
+  "prazo": "2027-02-08",
+  "itens": [
+    {
+      "texto_original": "Helanca light preta",
+      "produto_codigo": null,
+      "quantidade": 40,
+      "unidade": "KG"
+    },
+    {
+      "texto_original": "Moletom 2 cabos sem pelúcia preto",
+      "produto_codigo": "MLSPEL-002",
+      "quantidade": 70,
+      "unidade": "KG"
+    }
+  ],
+  "alertas_esperados": [
+    "produto_nao_encontrado"
+  ]
+}
