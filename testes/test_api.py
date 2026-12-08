@@ -171,3 +171,83 @@ def test_gerar_de_novo_nao_repete_nem_reabre_alerta(api, monkeypatch):
     depois = api.get(f"/pedidos/{pedido['id']}").json()["alertas"]
     assert sorted((a["tipo"], a["resolvido"]) for a in depois) == [
         ("estoque_insuficiente", False), ("prazo_ausente", True)]
+
+
+def tipos(pedido):
+    return [a["tipo"] for a in pedido["alertas"] if not a["resolvido"]]
+
+
+def historico(pedido_id):
+    with main.app.state.banco.connection() as con:
+        return con.execute("SELECT acao, antes, depois FROM historico WHERE pedido_id = %s ORDER BY id",
+                           (pedido_id,)).fetchall()
+
+
+@pytest.fixture
+def pedido(api, monkeypatch):
+    """Pedido sem prazo e com mais quantidade do que há em estoque."""
+    responder_gabarito(monkeypatch, "06_sem_prazo", itens=[item("MLPEL-010", 180)])
+    return enviar(api, "06_sem_prazo")[1].json()
+
+
+def test_corrigir_item_refaz_os_alertas_e_guarda_o_historico(api, pedido):
+    rota = f"/pedidos/{pedido['id']}/itens/{pedido['itens'][0]['id']}"
+    r = api.patch(rota, json={"quantidade": 40})
+    assert r.status_code == 200
+    assert tipos(r.json()) == ["prazo_ausente"]
+    assert r.json()["itens"][0]["origem_match"] == "codigo"  # mudar a quantidade não mexe no produto
+    ultimo = historico(pedido["id"])[-1]
+    assert (ultimo["acao"], float(ultimo["antes"]["quantidade"]), ultimo["depois"]["quantidade"]) == (
+        "item_corrigido", 180, "40")
+
+    r = api.patch(rota, json={"produto_codigo": "MMPV30-051"})
+    assert r.json()["itens"][0]["produto_codigo"] == "MMPV30-051"
+    assert r.json()["itens"][0]["origem_match"] == "manual"
+    assert "produto_inativo" in tipos(r.json())
+
+
+def test_corrigir_cabecalho(api, pedido):
+    rota = f"/pedidos/{pedido['id']}"
+    r = api.patch(rota, json={"prazo": "2027-01-10"})
+    assert tipos(r.json()) == ["estoque_insuficiente"]
+    assert r.json()["numero_cliente"] == pedido["numero_cliente"]  # o que não foi enviado não muda
+    assert "numero_ausente" in tipos(api.patch(rota, json={"numero_cliente": "  "}).json())
+    assert "cliente_nao_encontrado" in tipos(api.patch(rota, json={"cliente_id": None}).json())
+    cliente = api.get("/clientes").json()[0]
+    assert api.patch(rota, json={"cliente_id": cliente["id"]}).json()["cliente"] == cliente["nome"]
+    total = len(historico(pedido["id"]))
+    api.patch(rota, json={"prazo": "2027-01-10"})  # nada mudou, nada a registrar
+    assert len(historico(pedido["id"])) == total
+
+
+def test_alerta_conferido_nao_esconde_um_problema_novo(api, pedido):
+    estoque = next(a for a in pedido["alertas"] if a["tipo"] == "estoque_insuficiente")
+    r = api.patch(f"/pedidos/{pedido['id']}/alertas/{estoque['id']}", json={"resolvido": True})
+    assert tipos(r.json()) == ["prazo_ausente"]
+    r = api.patch(f"/pedidos/{pedido['id']}/itens/{pedido['itens'][0]['id']}", json={"quantidade": 500})
+    assert "estoque_insuficiente" in tipos(r.json())
+
+
+@pytest.mark.parametrize("correcao, codigo", [
+    ({"quantidade": 0}, 422), ({"quantidade": None}, 422), ({"quantidade": "1.2345"}, 422),
+    ({"unidade": "CX"}, 422), ({"confianca": 1}, 422), ({"produto_codigo": "NAO-EXISTE"}, 404),
+])
+def test_correcao_invalida_nao_muda_nada(api, pedido, correcao, codigo):
+    assert api.patch(f"/pedidos/{pedido['id']}/itens/{pedido['itens'][0]['id']}", json=correcao).status_code == codigo
+    assert api.get(f"/pedidos/{pedido['id']}").json() == pedido
+
+
+def test_so_corrige_o_proprio_pedido_e_em_conferencia(api, pedido):
+    _, outro = enviar(api, "06_sem_prazo")
+    item_id = pedido["itens"][0]["id"]
+    assert api.patch(f"/pedidos/{outro.json()['id']}/itens/{item_id}", json={"quantidade": 1}).status_code == 404
+    assert api.patch("/pedidos/999", json={"prazo": None}).status_code == 404
+    with main.app.state.banco.connection() as con:
+        con.execute("UPDATE pedidos SET status = 'recusado' WHERE id = %s", (pedido["id"],))
+    assert api.patch(f"/pedidos/{pedido['id']}/itens/{item_id}", json={"quantidade": 1}).status_code == 409
+
+
+def test_busca_de_produtos(api):
+    assert api.get("/produtos?busca=mlpel-0").json()[0]["codigo"].startswith("MLPEL-0")
+    assert "Canário" in api.get("/produtos?busca=amarelo canario").json()[0]["descricao"]
+    assert api.get("/produtos?busca=a").status_code == 422

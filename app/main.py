@@ -4,12 +4,12 @@ from contextlib import asynccontextmanager
 from datetime import date
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-from app import config, repositorio
+from app import config, correcoes, repositorio
 from app.extracao import extrair
 from app.ia import FalhaNaIA
 from app.leitor_pdf import PdfInvalido, ler_texto
@@ -29,6 +29,16 @@ async def ciclo_de_vida(app: FastAPI):
 
 
 app = FastAPI(title="Agente de entrada de pedidos", lifespan=ciclo_de_vida)
+
+
+@app.exception_handler(correcoes.NaoEncontrado)
+def nao_encontrado(_, erro):
+    return JSONResponse({"detail": str(erro)}, 404)
+
+
+@app.exception_handler(correcoes.NaoPodeMudar)
+def nao_pode_mudar(_, erro):
+    return JSONResponse({"detail": str(erro)}, 409)
 
 
 @app.post("/pedidos", status_code=201)
@@ -97,3 +107,36 @@ def ver_arquivo(pedido_id: int):
     if not caminho.is_file():
         raise HTTPException(404, "O arquivo original não está mais no disco.")
     return FileResponse(caminho, media_type="application/pdf")
+
+
+@app.patch("/pedidos/{pedido_id}")
+def corrigir_pedido(pedido_id: int, correcao: correcoes.CorrecaoPedido):
+    with app.state.banco.connection() as con:
+        correcoes.corrigir_pedido(con, pedido_id, correcao)
+    return ver_pedido(pedido_id)
+
+
+@app.patch("/pedidos/{pedido_id}/itens/{item_id}")
+def corrigir_item(pedido_id: int, item_id: int, correcao: correcoes.CorrecaoItem):
+    with app.state.banco.connection() as con:
+        correcoes.corrigir_item(con, pedido_id, item_id, correcao)
+    return ver_pedido(pedido_id)
+
+
+@app.patch("/pedidos/{pedido_id}/alertas/{alerta_id}")
+def marcar_alerta(pedido_id: int, alerta_id: int, correcao: correcoes.CorrecaoAlerta):
+    with app.state.banco.connection() as con:
+        correcoes.marcar_alerta(con, pedido_id, alerta_id, correcao)
+    return ver_pedido(pedido_id)
+
+
+@app.get("/produtos")
+def buscar_produtos(busca: str = Query(min_length=2, max_length=100)):
+    with app.state.banco.connection() as con:
+        return repositorio.buscar_produtos(con, busca.strip())
+
+
+@app.get("/clientes")
+def listar_clientes():
+    with app.state.banco.connection() as con:
+        return con.execute("SELECT id, nome, cnpj FROM clientes ORDER BY nome").fetchall()

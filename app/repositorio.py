@@ -79,7 +79,7 @@ def listar_pedidos(con: Connection, status: str | None) -> list[dict]:
 
 def buscar_pedido(con: Connection, pedido_id: int) -> dict | None:
     pedido = con.execute(
-        """SELECT p.id, c.nome AS cliente, c.cnpj, p.numero_cliente, p.prazo, p.status, p.arquivo, p.criado_em
+        """SELECT p.id, p.cliente_id, c.nome AS cliente, c.cnpj, p.numero_cliente, p.prazo, p.status, p.arquivo, p.criado_em
            FROM pedidos p LEFT JOIN clientes c ON c.id = p.cliente_id WHERE p.id = %s""",
         (pedido_id,),
     ).fetchone()
@@ -87,7 +87,8 @@ def buscar_pedido(con: Connection, pedido_id: int) -> dict | None:
         return None
     pedido["itens"] = con.execute(
         """SELECT i.id, i.texto_original, i.quantidade, i.unidade, p.codigo AS produto_codigo,
-                  p.descricao AS produto_descricao, i.confianca, i.origem_match
+                  p.descricao AS produto_descricao, p.unidade AS produto_unidade, p.estoque,
+                  i.confianca, i.origem_match
            FROM pedido_itens i LEFT JOIN produtos p ON p.id = i.produto_id
            WHERE i.pedido_id = %s ORDER BY i.id""",
         (pedido_id,),
@@ -102,3 +103,12 @@ def buscar_pedido(con: Connection, pedido_id: int) -> dict | None:
         (pedido_id,),
     ).fetchone()
     return pedido
+
+
+def buscar_produtos(con: Connection, busca: str) -> list[dict]:
+    """Primeiro quem tem o código começando pela busca, depois as descrições mais parecidas."""
+    return con.execute(
+        """SELECT codigo, descricao, unidade, estoque, ativo FROM produtos
+           ORDER BY starts_with(codigo, upper(%(busca)s)) DESC,
+                    word_similarity(lower(%(busca)s), lower(descricao)) DESC, ativo DESC, codigo
+           LIMIT 8""", {"busca": busca}).fetchall()
