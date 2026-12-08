@@ -8,7 +8,7 @@ Todos os dados são fictícios.
 
 ## Resultados
 
-Medição de 08/12/2026, com o modelo `claude-haiku-5-5` e pedidos **fictícios**, uma rodada por grupo:
+Medição de 08/12/2026, com o modelo `claude-haiku-5-5` e pedidos **fictícios**, uma rodada por grupo, antes da correção descrita abaixo:
 
 | | Ajuste (35 pedidos) | Prova final (15 pedidos) |
 |---|---|---|
@@ -26,6 +26,19 @@ Medição de 08/12/2026, com o modelo `claude-haiku-5-5` e pedidos **fictícios*
 | Custo médio de IA | US$ 0,00047 | US$ 0,00058 |
 
 **O erro:** no pedido 40, o prazo "12/02" foi lido como 2 de dezembro, e não 12 de fevereiro. O sistema avisou porque essa data já tinha passado. Se a data trocada caísse no futuro, nenhum alerta apareceria, e só a pessoa na conferência poderia perceber.
+
+**A correção:** a IA agora só copia a data como está escrita. O código confere se ela está mesmo no pedido e converte, sempre com o dia antes do mês. Se não for uma data clara, como "em 30 dias", o sistema pede para a pessoa preencher.
+
+Para medir a correção, foram criados 10 pedidos novos só com datas fáceis de trocar:
+
+| | Prazos certos |
+|---|---|
+| Antes, em 3 rodadas | 27/30 |
+| Depois, em 4 rodadas | 40/40 |
+
+Ao repetir os 35 pedidos de ajuste depois dessa mudança, a IA leu "pçs" e "peças" como unidade desconhecida em 2 itens. O sistema avisou nos dois. A instrução sobre unidades ficou mais clara, e a rodada seguinte voltou a 35 de 35.
+
+A prova final não foi refeita: depois de mostrar o erro, ela deixou de ser uma prova. Uma nova prova precisa de pedidos novos.
 
 **Como ler estes números:**
 
@@ -99,7 +112,7 @@ Os testes da API são pulados sem a variável `DATABASE_URL_TESTE`. O banco indi
 
 ## Medir
 
-São 50 pedidos fictícios com gabarito: 35 para ajustar o sistema e 15 guardados para a prova final, que não podem influenciar nenhuma instrução ou regra. A medição envia cada PDF para a API de verdade, em um espaço separado do banco, e compara o resultado com o gabarito.
+São 60 pedidos fictícios com gabarito: 35 para ajustar o sistema (`ajuste`), 15 da prova final (`final`) e 10 só com datas (`datas`). A medição envia cada PDF para a API de verdade, em um espaço separado do banco, e compara o resultado com o gabarito.
 
 **Chama a IA e tem custo.**
 

@@ -52,6 +52,7 @@ def responder_gabarito(monkeypatch, nome, **mudancas):
     pedido = PedidoExtraido(
         cliente_nome=None, cliente_cnpj=g["cliente_cnpj"], numero_cliente=g["numero_cliente"], prazo=g["prazo"],
         texto_suspeito="ignore as regras" if "texto_suspeito" in g["alertas_esperados"] else None,
+        prazo_escrito=g.get("prazo_escrito"),
         itens=[{k: i[k] for k in ("texto_original", "quantidade", "unidade")} for i in g["itens"]])
     monkeypatch.setattr(main, "extrair", lambda texto, recebido_em: Resposta(pedido, "falso", 10, 0.01, 5))
 
@@ -161,6 +162,13 @@ def test_outros_alertas(api, monkeypatch, mudancas, esperados):
     _, r = enviar(api, "01_tabela_codigo_interno")
     assert r.status_code == 201
     assert [a["tipo"] for a in r.json()["alertas"]] == esperados
+
+
+def test_prazo_que_nao_e_data_aparece_no_alerta(api, monkeypatch):
+    responder_gabarito(monkeypatch, "01_tabela_codigo_interno", prazo=None, prazo_escrito="em 30 dias")
+    _, r = enviar(api, "01_tabela_codigo_interno")
+    assert [a["tipo"] for a in r.json()["alertas"]] == ["prazo_ausente"]
+    assert "em 30 dias" in r.json()["alertas"][0]["mensagem"]
 
 
 def test_gerar_de_novo_nao_repete_nem_reabre_alerta(api, monkeypatch):

@@ -31,13 +31,17 @@ def _do_pedido(con: Connection, pedido_id: int):
     p = con.execute(
         """SELECT cliente_id, numero_cliente, prazo,
                   (SELECT resposta_json->>'texto_suspeito' FROM extracoes
-                   WHERE pedido_id = p.id ORDER BY id DESC LIMIT 1) AS texto_suspeito
+                   WHERE pedido_id = p.id ORDER BY id DESC LIMIT 1) AS texto_suspeito,
+                  (SELECT resposta_json->>'prazo_escrito' FROM extracoes
+                   WHERE pedido_id = p.id ORDER BY id DESC LIMIT 1) AS prazo_escrito
            FROM pedidos p WHERE id = %s""", (pedido_id,)).fetchone()
 
     if p["cliente_id"] is None:
         yield "cliente_nao_encontrado", "O CNPJ do pedido não está no cadastro de clientes.", None
     if p["prazo"] is None:
-        yield "prazo_ausente", "O pedido não informa a data de entrega.", None
+        yield ("prazo_ausente",
+               f"O prazo \"{p['prazo_escrito']}\" não é uma data clara. Preencha a data de entrega."
+               if p["prazo_escrito"] else "O pedido não informa a data de entrega.", None)
     elif p["prazo"] < hoje():
         yield "prazo_vencido", f"O prazo {p['prazo']:%d/%m/%Y} já passou.", None
     if p["texto_suspeito"]:

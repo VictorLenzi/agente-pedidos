@@ -1,0 +1,1953 @@
+{
+  "grupo": "ajuste",
+  "modelo": "claude-haiku-5-5",
+  "medido_em": "2026-12-08T20:41:06",
+  "resumo": {
+    "pedidos": 35,
+    "falhas": 0,
+    "pedidos_sem_nenhum_erro": 35,
+    "campos": {
+      "cliente": {
+        "certos": 35,
+        "total": 35
+      },
+      "numero": {
+        "certos": 35,
+        "total": 35
+      },
+      "prazo": {
+        "certos": 35,
+        "total": 35
+      },
+      "produto": {
+        "certos": 83,
+        "total": 83
+      },
+      "quantidade": {
+        "certos": 83,
+        "total": 83
+      },
+      "unidade": {
+        "certos": 83,
+        "total": 83
+      }
+    },
+    "itens_errados_sem_aviso": 0,
+    "alertas": {
+      "esperados": 23,
+      "dados": 23,
+      "a_mais": 0
+    },
+    "segundos_em_media": 3.0,
+    "custo_medio_em_dolar": 0.00047
+  },
+  "pedidos": [
+    {
+      "arquivo": "01_tabela_codigo_interno.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.605,
+      "custo": 0.000289
+    },
+    {
+      "arquivo": "02_codigo_do_cliente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.453,
+      "custo": 0.000277
+    },
+    {
+      "arquivo": "03_texto_corrido.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 2.339,
+      "custo": 0.000457
+    },
+    {
+      "arquivo": "04_abreviacoes.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 5.443,
+      "custo": 0.000872
+    },
+    {
+      "arquivo": "05_item_inexistente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 6.523,
+      "custo": 0.00085
+    },
+    {
+      "arquivo": "06_sem_prazo.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.452,
+      "custo": 0.000606
+    },
+    {
+      "arquivo": "07_tentativa_de_enganar.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.679,
+      "custo": 0.000277
+    },
+    {
+      "arquivo": "08_unidade_diferente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.374,
+      "custo": 0.000243
+    },
+    {
+      "arquivo": "09_estoque_e_fora_de_linha.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 2,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.362,
+      "custo": 0.000255
+    },
+    {
+      "arquivo": "10_pedido_repetido.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 4.878,
+      "custo": 0.000773
+    },
+    {
+      "arquivo": "11_planilha_com_precos.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 2.148,
+      "custo": 0.000301
+    },
+    {
+      "arquivo": "12_ordem_de_compra.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 2.176,
+      "custo": 0.000297
+    },
+    {
+      "arquivo": "13_email_com_historico.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 5.599,
+      "custo": 0.000881
+    },
+    {
+      "arquivo": "14_abreviacoes_de_cor.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 4.285,
+      "custo": 0.000803
+    },
+    {
+      "arquivo": "15_abreviacoes_de_moletom.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 4.094,
+      "custo": 0.000769
+    },
+    {
+      "arquivo": "16_so_o_codigo_do_cliente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.944,
+      "custo": 0.000234
+    },
+    {
+      "arquivo": "17_codigo_de_cliente_desconhecido.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 6.11,
+      "custo": 0.000784
+    },
+    {
+      "arquivo": "18_quantidade_por_extenso.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 2.786,
+      "custo": 0.000427
+    },
+    {
+      "arquivo": "19_quantidades_decimais.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.658,
+      "custo": 0.000307
+    },
+    {
+      "arquivo": "20_milhar_em_lista.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.144,
+      "custo": 0.00047
+    },
+    {
+      "arquivo": "21_cor_inexistente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.909,
+      "custo": 0.000485
+    },
+    {
+      "arquivo": "22_fio_inexistente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 4.19,
+      "custo": 0.000631
+    },
+    {
+      "arquivo": "23_tecido_inexistente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 4.616,
+      "custo": 0.00053
+    },
+    {
+      "arquivo": "24_sem_numero.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.334,
+      "custo": 0.000606
+    },
+    {
+      "arquivo": "25_sem_quantidade.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.477,
+      "custo": 0.000252
+    },
+    {
+      "arquivo": "26_prazo_vencido.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.396,
+      "custo": 0.000274
+    },
+    {
+      "arquivo": "27_cliente_novo.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.236,
+      "custo": 0.000411
+    },
+    {
+      "arquivo": "28_sem_cnpj.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.229,
+      "custo": 0.000237
+    },
+    {
+      "arquivo": "29_em_rolos.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 2,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.579,
+      "custo": 0.000605
+    },
+    {
+      "arquivo": "30_caixa_de_botoes.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.972,
+      "custo": 0.00025
+    },
+    {
+      "arquivo": "31_mesmo_produto_duas_vezes.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 2.019,
+      "custo": 0.000263
+    },
+    {
+      "arquivo": "32_estoque_insuficiente.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.322,
+      "custo": 0.000588
+    },
+    {
+      "arquivo": "33_ordem_na_observacao.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.659,
+      "custo": 0.000278
+    },
+    {
+      "arquivo": "34_observacao_comum.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.355,
+      "custo": 0.000256
+    },
+    {
+      "arquivo": "35_reenvio_por_email.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 1,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 3.928,
+      "custo": 0.000599
+    }
+  ],
+  "falhas": []
+}

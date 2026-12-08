@@ -1,0 +1,427 @@
+{
+  "grupo": "datas",
+  "modelo": "claude-haiku-5-5",
+  "medido_em": "2026-12-08T20:41:26",
+  "resumo": {
+    "pedidos": 10,
+    "falhas": 0,
+    "pedidos_sem_nenhum_erro": 10,
+    "campos": {
+      "cliente": {
+        "certos": 10,
+        "total": 10
+      },
+      "numero": {
+        "certos": 10,
+        "total": 10
+      },
+      "prazo": {
+        "certos": 10,
+        "total": 10
+      },
+      "produto": {
+        "certos": 10,
+        "total": 10
+      },
+      "quantidade": {
+        "certos": 10,
+        "total": 10
+      },
+      "unidade": {
+        "certos": 10,
+        "total": 10
+      }
+    },
+    "itens_errados_sem_aviso": 0,
+    "alertas": {
+      "esperados": 0,
+      "dados": 0,
+      "a_mais": 0
+    },
+    "segundos_em_media": 1.5,
+    "custo_medio_em_dolar": 0.000223
+  },
+  "pedidos": [
+    {
+      "arquivo": "51_data_com_barra.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 2.117,
+      "custo": 0.000213
+    },
+    {
+      "arquivo": "52_data_sem_zero.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.658,
+      "custo": 0.000228
+    },
+    {
+      "arquivo": "53_data_na_tabela.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.303,
+      "custo": 0.000227
+    },
+    {
+      "arquivo": "54_data_no_formulario.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.376,
+      "custo": 0.000224
+    },
+    {
+      "arquivo": "55_data_no_email.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.407,
+      "custo": 0.000227
+    },
+    {
+      "arquivo": "56_data_na_planilha.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.397,
+      "custo": 0.000224
+    },
+    {
+      "arquivo": "57_data_com_traco.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.463,
+      "custo": 0.000219
+    },
+    {
+      "arquivo": "58_data_com_ponto.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.171,
+      "custo": 0.000229
+    },
+    {
+      "arquivo": "59_ano_com_dois_numeros.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.113,
+      "custo": 0.000224
+    },
+    {
+      "arquivo": "60_dia_e_mes_parecidos.pdf",
+      "campos": [
+        [
+          "cliente",
+          true
+        ],
+        [
+          "numero",
+          true
+        ],
+        [
+          "prazo",
+          true
+        ],
+        [
+          "produto",
+          true
+        ],
+        [
+          "quantidade",
+          true
+        ],
+        [
+          "unidade",
+          true
+        ]
+      ],
+      "erros": [],
+      "itens_sem_aviso": [],
+      "alertas": {
+        "esperados": 0,
+        "faltando": [],
+        "sobrando": []
+      },
+      "segundos": 1.955,
+      "custo": 0.000213
+    }
+  ],
+  "falhas": []
+}
