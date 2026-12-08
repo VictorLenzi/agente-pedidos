@@ -113,7 +113,12 @@ td { border-top: 1px solid var(--linha); }
 
 /* Conferência */
 .colunas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-.original { position: sticky; top: 0; width: 100%; height: 100vh; border: 0; background: #d5dae5; }
+.original { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; border-right: 1px solid var(--linha); }
+.original iframe { flex: 1; width: 100%; border: 0; background: #d5dae5; }
+.lado { padding: 9px 16px; background: #e2e7f1; border-bottom: 1px solid var(--linha); }
+.lado h2 { padding: 0; border: 0; font-size: 16px; }
+.lado p { font-size: 13px; color: #4a546a; }
+.colunas > section { min-width: 0; }
 .dados { padding: 14px 16px 40px; display: grid; gap: 14px; align-content: start; min-width: 0; }
 .dados > .painel { min-width: 0; }
 .formulario { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; padding: 12px 14px 14px; }

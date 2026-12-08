@@ -88,97 +88,108 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
 
       <div className={original ? "colunas" : undefined}>
         {original && (
-          <iframe
-            className="original"
-            src={`/api/pedidos/${pedido.id}/arquivo#toolbar=0&navpanes=0&view=FitH`}
-            title="Pedido original em PDF"
-          />
-        )}
-        <div className="dados">
-          <Andamento pedido={pedido} />
-          <Alertas alertas={pedido.alertas.filter((a) => a.item_id === null)} salvar={salvar} editavel={editavel} />
-
-          <section className="painel">
-            <h2>Dados do pedido</h2>
-            <fieldset disabled={!editavel} className="formulario">
-              <label className="largo">
-                Cliente
-                <select
-                  value={pedido.cliente_id ?? ""}
-                  onChange={(e) => salvar("", { cliente_id: Number(e.target.value) })}
-                >
-                  {pedido.cliente_id === null && <option value="">Escolha o cliente</option>}
-                  {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-                </select>
-              </label>
-              <label>
-                CNPJ
-                <input readOnly value={cliente ? cnpj(cliente.cnpj) : ""} />
-              </label>
-              <label>
-                Pedido do cliente
-                <Campo
-                  valor={pedido.numero_cliente ?? ""}
-                  maxLength={60}
-                  gravar={async (texto) => {
-                    const novo = texto.trim() || null;
-                    if (novo !== pedido.numero_cliente) await salvar("", { numero_cliente: novo });
-                  }}
-                />
-              </label>
-              <label>
-                Entrega
-                <Campo
-                  type="date"
-                  valor={pedido.prazo ?? ""}
-                  gravar={async (texto) => {
-                    const novo = texto || null;
-                    if (novo !== pedido.prazo) await salvar("", { prazo: novo });
-                  }}
-                />
-              </label>
-              <label>
-                Recebido
-                <input readOnly value={dataHora(pedido.criado_em)} />
-              </label>
-            </fieldset>
-          </section>
-
-          <section className="painel">
-            <h2>Itens</h2>
-            <div className="rolagem">
-              <table className="itens">
-                <thead>
-                  <tr>
-                    <th className="num">Nº</th>
-                    <th>Produto</th>
-                    <th>Quantidade</th>
-                    <th>Un.</th>
-                    <th className="num">Estoque</th>
-                    <th><span className="oculto">Ações</span></th>
-                  </tr>
-                </thead>
-                {pedido.itens.map((item, n) => {
-                  const alertas = pedido.alertas.filter((a) => a.item_id === item.id);
-                  return (
-                    <ItemDoPedido
-                      key={item.id}
-                      ordem={n + 1}
-                      item={item}
-                      salvar={salvar}
-                      editavel={editavel}
-                      faltaEstoque={alertas.some((a) => a.tipo === "estoque_insuficiente")}
-                    >
-                      {alertas.length > 0 && <Alertas alertas={alertas} salvar={salvar} editavel={editavel} />}
-                    </ItemDoPedido>
-                  );
-                })}
-              </table>
+          <section className="original">
+            <div className="lado">
+              <h2>PDF enviado pelo cliente</h2>
+              <p>Documento original, sem alterações</p>
             </div>
-            {pedido.itens.length === 0 && <p className="vazio">Nenhum item foi lido neste pedido.</p>}
-            <Rodape pedido={pedido} />
+            <iframe
+              src={`/api/pedidos/${pedido.id}/arquivo#toolbar=0&navpanes=0&view=FitH`}
+              title="PDF enviado pelo cliente"
+            />
           </section>
-        </div>
+        )}
+        <section>
+          <div className="lado">
+            <h2>Pedido</h2>
+            <p>Dados lidos do PDF, com as correções feitas aqui</p>
+          </div>
+          <div className="dados">
+            <Andamento pedido={pedido} />
+            <Alertas alertas={pedido.alertas.filter((a) => a.item_id === null)} salvar={salvar} editavel={editavel} />
+
+            <section className="painel">
+              <h2>Dados do pedido</h2>
+              <fieldset disabled={!editavel} className="formulario">
+                <label className="largo">
+                  Cliente
+                  <select
+                    value={pedido.cliente_id ?? ""}
+                    onChange={(e) => salvar("", { cliente_id: Number(e.target.value) })}
+                  >
+                    {pedido.cliente_id === null && <option value="">Escolha o cliente</option>}
+                    {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                  </select>
+                </label>
+                <label>
+                  CNPJ
+                  <input readOnly value={cliente ? cnpj(cliente.cnpj) : ""} />
+                </label>
+                <label>
+                  Pedido do cliente
+                  <Campo
+                    valor={pedido.numero_cliente ?? ""}
+                    maxLength={60}
+                    gravar={async (texto) => {
+                      const novo = texto.trim() || null;
+                      if (novo !== pedido.numero_cliente) await salvar("", { numero_cliente: novo });
+                    }}
+                  />
+                </label>
+                <label>
+                  Entrega
+                  <Campo
+                    type="date"
+                    valor={pedido.prazo ?? ""}
+                    gravar={async (texto) => {
+                      const novo = texto || null;
+                      if (novo !== pedido.prazo) await salvar("", { prazo: novo });
+                    }}
+                  />
+                </label>
+                <label>
+                  Recebido
+                  <input readOnly value={dataHora(pedido.criado_em)} />
+                </label>
+              </fieldset>
+            </section>
+
+            <section className="painel">
+              <h2>Itens</h2>
+              <div className="rolagem">
+                <table className="itens">
+                  <thead>
+                    <tr>
+                      <th className="num">Nº</th>
+                      <th>Produto</th>
+                      <th>Quantidade</th>
+                      <th>Un.</th>
+                      <th className="num">Estoque</th>
+                      <th><span className="oculto">Ações</span></th>
+                    </tr>
+                  </thead>
+                  {pedido.itens.map((item, n) => {
+                    const alertas = pedido.alertas.filter((a) => a.item_id === item.id);
+                    return (
+                      <ItemDoPedido
+                        key={item.id}
+                        ordem={n + 1}
+                        item={item}
+                        salvar={salvar}
+                        editavel={editavel}
+                        faltaEstoque={alertas.some((a) => a.tipo === "estoque_insuficiente")}
+                      >
+                        {alertas.length > 0 && <Alertas alertas={alertas} salvar={salvar} editavel={editavel} />}
+                      </ItemDoPedido>
+                    );
+                  })}
+                </table>
+              </div>
+              {pedido.itens.length === 0 && <p className="vazio">Nenhum item foi lido neste pedido.</p>}
+              <Rodape pedido={pedido} />
+            </section>
+          </div>
+        </section>
       </div>
     </main>
   );
