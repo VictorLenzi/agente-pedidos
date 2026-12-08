@@ -133,6 +133,8 @@ Abra o `.env` e preencha a senha do PostgreSQL e a chave da API.
 
 Ele abre três janelas: a API, o ERP simulado e as telas. Quando a janela das telas mostrar "Ready", abra http://127.0.0.1:3010 e envie um PDF da pasta `dados/pedidos`. Comece pelo `04_abreviacoes.pdf`. Cada envio chama a IA e tem um custo pequeno.
 
+Se a tela mostrar um erro logo ao abrir, a API ainda está ligando. Espere alguns segundos e atualize a página.
+
 <details>
 <summary>Ligar à mão, um terminal para cada</summary>
 
