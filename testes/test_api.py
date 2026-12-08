@@ -251,3 +251,4 @@ def test_busca_de_produtos(api):
     assert api.get("/produtos?busca=mlpel-0").json()[0]["codigo"].startswith("MLPEL-0")
     assert "Canário" in api.get("/produtos?busca=amarelo canario").json()[0]["descricao"]
     assert api.get("/produtos?busca=a").status_code == 422
+    assert len(api.get("/produtos").json()) == 88

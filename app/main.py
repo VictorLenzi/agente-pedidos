@@ -131,8 +131,11 @@ def marcar_alerta(pedido_id: int, alerta_id: int, correcao: correcoes.CorrecaoAl
 
 
 @app.get("/produtos")
-def buscar_produtos(busca: str = Query(min_length=2, max_length=100)):
+def buscar_produtos(busca: str | None = Query(None, min_length=2, max_length=100)):
+    """Com busca, os 8 mais parecidos. Sem busca, o cadastro inteiro."""
     with app.state.banco.connection() as con:
+        if busca is None:
+            return repositorio.listar_produtos(con)
         return repositorio.buscar_produtos(con, busca.strip())
 
 

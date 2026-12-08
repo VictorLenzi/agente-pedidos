@@ -23,3 +23,12 @@ export function lerNumero(texto: string): number | null {
   if (t.includes(",") || /^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replaceAll(".", "").replace(",", ".");
   return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 }
+
+export const cnpj = (numeros: string) =>
+  numeros.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+
+const simples = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Verdadeiro se todas as palavras da busca aparecem no texto. Ignora acento e maiúscula. */
+export const contem = (texto: string, busca: string) =>
+  simples(busca).split(/\s+/).every((palavra) => simples(texto).includes(palavra));

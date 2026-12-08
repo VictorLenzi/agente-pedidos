@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { STATUS } from "@/lib/formato";
+import { Situacao } from "@/app/situacao";
+import { cnpj, dataHora, numero } from "@/lib/formato";
 import { corrigir } from "@/lib/navegador";
-import type { Alerta, Cliente, Pedido } from "@/lib/tipos";
+import type { Alerta, Cliente, Item, Pedido } from "@/lib/tipos";
 import { Campo } from "./campo";
 import { ItemDoPedido } from "./item";
 
@@ -14,6 +15,7 @@ export type Salvar = (caminho: string, corpo: object) => Promise<void>;
 export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: Cliente[] }) {
   const [pedido, setPedido] = useState(inicial);
   const [aviso, setAviso] = useState<{ texto: string; erro?: boolean }>({ texto: "" });
+  const [original, setOriginal] = useState(true);
   const fila = useRef(Promise.resolve());
 
   // Uma correção por vez, na ordem em que foram feitas.
@@ -30,89 +32,143 @@ export function Conferencia({ inicial, clientes }: { inicial: Pedido; clientes: 
     return fila.current;
   };
 
-  const abertos = pedido.alertas.filter((a) => !a.resolvido).length;
-  const semProduto = pedido.itens.filter((i) => !i.produto_codigo).length;
   const editavel = pedido.status === "em_conferencia";
+  const cliente = clientes.find((c) => c.id === pedido.cliente_id);
 
   return (
     <main className="conferencia">
-      <iframe
-        className="original"
-        src={`/api/pedidos/${pedido.id}/arquivo#toolbar=0&navpanes=0&view=FitH`}
-        title="Pedido original em PDF"
-      />
-      <section className="dados">
-        <div className="titulo">
-          <div>
-            <Link href="/" className="voltar">Todos os pedidos</Link>
-            <h1>Pedido {pedido.numero_cliente ?? "sem número"}</h1>
-            <p className="situacao">
-              {STATUS[pedido.status] ?? pedido.status}
-              {editavel && `, ${resumo(abertos, semProduto)}`}
-            </p>
-          </div>
-          <p role="status" className={aviso.erro ? "erro" : "aviso"}>{aviso.texto}</p>
+      <div className="barra">
+        <div>
+          <Link href="/">Pedidos</Link>
+          <h1>Pedido {pedido.numero_cliente ?? "sem número"} <Situacao status={pedido.status} /></h1>
         </div>
+        <div className="acoes">
+          <p role="status" className={aviso.erro ? "erro" : undefined}>{aviso.texto}</p>
+          <button onClick={() => setOriginal(!original)}>
+            {original ? "Ocultar PDF" : "Mostrar PDF"}
+          </button>
+        </div>
+      </div>
 
-        <Alertas alertas={pedido.alertas.filter((a) => a.item_id === null)} salvar={salvar} editavel={editavel} />
+      <div className={original ? "colunas" : undefined}>
+        {original && (
+          <iframe
+            className="original"
+            src={`/api/pedidos/${pedido.id}/arquivo#toolbar=0&navpanes=0&view=FitH`}
+            title="Pedido original em PDF"
+          />
+        )}
+        <div className="dados">
+          <Alertas alertas={pedido.alertas.filter((a) => a.item_id === null)} salvar={salvar} editavel={editavel} />
 
-        <fieldset disabled={!editavel} className="cabecalho">
-          <label className="largo">
-            Cliente
-            <select
-              value={pedido.cliente_id ?? ""}
-              onChange={(e) => salvar("", { cliente_id: Number(e.target.value) })}
-            >
-              {pedido.cliente_id === null && <option value="">Escolha o cliente</option>}
-              {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-            </select>
-          </label>
-          <label>
-            Pedido do cliente
-            <Campo
-              valor={pedido.numero_cliente ?? ""}
-              maxLength={60}
-              gravar={async (texto) => {
-                const novo = texto.trim() || null;
-                if (novo !== pedido.numero_cliente) await salvar("", { numero_cliente: novo });
-              }}
-            />
-          </label>
-          <label>
-            Entrega
-            <Campo
-              type="date"
-              valor={pedido.prazo ?? ""}
-              gravar={async (texto) => {
-                const novo = texto || null;
-                if (novo !== pedido.prazo) await salvar("", { prazo: novo });
-              }}
-            />
-          </label>
-        </fieldset>
+          <section className="painel">
+            <h2>Dados do pedido</h2>
+            <fieldset disabled={!editavel} className="formulario">
+              <label className="largo">
+                Cliente
+                <select
+                  value={pedido.cliente_id ?? ""}
+                  onChange={(e) => salvar("", { cliente_id: Number(e.target.value) })}
+                >
+                  {pedido.cliente_id === null && <option value="">Escolha o cliente</option>}
+                  {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
+              </label>
+              <label>
+                CNPJ
+                <input readOnly value={cliente ? cnpj(cliente.cnpj) : ""} />
+              </label>
+              <label>
+                Pedido do cliente
+                <Campo
+                  valor={pedido.numero_cliente ?? ""}
+                  maxLength={60}
+                  gravar={async (texto) => {
+                    const novo = texto.trim() || null;
+                    if (novo !== pedido.numero_cliente) await salvar("", { numero_cliente: novo });
+                  }}
+                />
+              </label>
+              <label>
+                Entrega
+                <Campo
+                  type="date"
+                  valor={pedido.prazo ?? ""}
+                  gravar={async (texto) => {
+                    const novo = texto || null;
+                    if (novo !== pedido.prazo) await salvar("", { prazo: novo });
+                  }}
+                />
+              </label>
+              <label>
+                Recebido
+                <input readOnly value={dataHora(pedido.criado_em)} />
+              </label>
+            </fieldset>
+          </section>
 
-        <h2>Itens</h2>
-        {pedido.itens.length === 0 && <p>Nenhum item foi lido neste pedido.</p>}
-        <ol className="itens">
-          {pedido.itens.map((item) => (
-            <ItemDoPedido key={item.id} item={item} salvar={salvar} editavel={editavel}>
-              <Alertas
-                alertas={pedido.alertas.filter((a) => a.item_id === item.id)}
-                salvar={salvar}
-                editavel={editavel}
-              />
-            </ItemDoPedido>
-          ))}
-        </ol>
-      </section>
+          <section className="painel">
+            <h2>Itens</h2>
+            <div className="rolagem">
+              <table className="itens">
+                <thead>
+                  <tr>
+                    <th className="num">Nº</th>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Un.</th>
+                    <th className="num">Estoque</th>
+                    <th><span className="oculto">Ações</span></th>
+                  </tr>
+                </thead>
+                {pedido.itens.map((item, n) => {
+                  const alertas = pedido.alertas.filter((a) => a.item_id === item.id);
+                  return (
+                    <ItemDoPedido
+                      key={item.id}
+                      ordem={n + 1}
+                      item={item}
+                      salvar={salvar}
+                      editavel={editavel}
+                      faltaEstoque={alertas.some((a) => a.tipo === "estoque_insuficiente")}
+                    >
+                      {alertas.length > 0 && <Alertas alertas={alertas} salvar={salvar} editavel={editavel} />}
+                    </ItemDoPedido>
+                  );
+                })}
+              </table>
+            </div>
+            {pedido.itens.length === 0 && <p className="vazio">Nenhum item foi lido neste pedido.</p>}
+            <Rodape pedido={pedido} />
+          </section>
+        </div>
+      </div>
     </main>
   );
 }
 
-function resumo(abertos: number, semProduto: number) {
-  if (abertos > 0) return abertos === 1 ? "1 alerta em aberto" : `${abertos} alertas em aberto`;
-  if (semProduto > 0) return semProduto === 1 ? "1 item sem produto" : `${semProduto} itens sem produto`;
-  return "nenhum alerta em aberto";
+function Rodape({ pedido }: { pedido: Pedido }) {
+  const abertos = pedido.alertas.filter((a) => !a.resolvido).length;
+  const semProduto = pedido.itens.filter((i) => !i.produto_codigo).length;
+  const sugestoes = pedido.itens.filter((i) => i.origem_match === "ia").length;
+  return (
+    <dl className="rodape">
+      <div><dt>Itens</dt><dd>{pedido.itens.length}</dd></div>
+      <div><dt>Total</dt><dd>{totais(pedido.itens) || "0"}</dd></div>
+      <div><dt>Sem produto</dt><dd className={semProduto ? "erro" : undefined}>{semProduto}</dd></div>
+      <div><dt>Sugestões da IA</dt><dd>{sugestoes}</dd></div>
+      <div><dt>Alertas em aberto</dt><dd className={abertos ? "erro" : undefined}>{abertos}</dd></div>
+    </dl>
+  );
+}
+
+/** Soma separada por unidade: não dá para somar quilo com peça. */
+function totais(itens: Item[]) {
+  const soma = new Map<string, number>();
+  for (const { quantidade, unidade } of itens) {
+    if (quantidade !== null) soma.set(unidade ?? "sem unidade", (soma.get(unidade ?? "sem unidade") ?? 0) + quantidade);
+  }
+  return [...soma].map(([unidade, total]) => `${numero(total)} ${unidade}`).join(" + ");
 }
 
 function Alertas({ alertas, salvar, editavel }: { alertas: Alerta[]; salvar: Salvar; editavel: boolean }) {

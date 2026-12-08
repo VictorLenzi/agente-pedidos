@@ -112,3 +112,7 @@ def buscar_produtos(con: Connection, busca: str) -> list[dict]:
            ORDER BY starts_with(codigo, upper(%(busca)s)) DESC,
                     word_similarity(lower(%(busca)s), lower(descricao)) DESC, ativo DESC, codigo
            LIMIT 8""", {"busca": busca}).fetchall()
+
+
+def listar_produtos(con: Connection) -> list[dict]:
+    return con.execute("SELECT codigo, descricao, unidade, estoque, ativo FROM produtos ORDER BY codigo").fetchall()

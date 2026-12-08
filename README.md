@@ -12,7 +12,7 @@ Todos os dados são fictícios.
 - `avaliacao/`: compara a IA com o gabarito
 - `banco/`: tabelas e cadastro
 - `dados/`: gerador, pedidos em PDF e gabarito
-- `telas/`: lista e conferência, em Next.js
+- `telas/`: pedidos, conferência, produtos e clientes, em Next.js
 - `testes/`: testes automáticos
 
 ## Preparar

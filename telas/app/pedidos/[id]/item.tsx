@@ -16,13 +16,19 @@ const ORIGEM = {
   manual: "Confirmado por uma pessoa",
 };
 
-type Props = { item: Item; salvar: Salvar; editavel: boolean; children: ReactNode };
+type Props = {
+  ordem: number;
+  item: Item;
+  salvar: Salvar;
+  editavel: boolean;
+  faltaEstoque: boolean;
+  children: ReactNode;
+};
 
-export function ItemDoPedido({ item, salvar, editavel, children }: Props) {
+export function ItemDoPedido({ ordem, item, salvar, editavel, faltaEstoque, children }: Props) {
   const [buscando, setBuscando] = useState(false);
   const [invalido, setInvalido] = useState(false);
   const caminho = `/itens/${item.id}`;
-  const sugestao = item.origem_match === "ia";
 
   function escolher(codigo: string) {
     setBuscando(false);
@@ -30,69 +36,79 @@ export function ItemDoPedido({ item, salvar, editavel, children }: Props) {
   }
 
   return (
-    <li className="item">
-      <p className="escrito">
-        <span>No pedido</span> {item.texto_original}
-      </p>
-
-      <div className="linha">
-        <div className="produto">
+    <tbody>
+      <tr>
+        <td className="num">{ordem}</td>
+        <td className="cresce">
           {item.produto_codigo ? (
-            <>
-              <strong>{item.produto_descricao}</strong>
-              <p>
-                {item.produto_codigo}, {numero(item.estoque)} {item.produto_unidade} em estoque
-              </p>
-            </>
+            <><b>{item.produto_codigo}</b> {item.produto_descricao}</>
           ) : (
-            <strong className="falta">Produto não identificado</strong>
+            <b className="erro">Produto não identificado</b>
           )}
-          {item.origem_match && (
-            <p className={sugestao ? "sugestao" : undefined}>
-              {item.origem_match === "ia"
-                ? (item.confianca ?? 0) < 0.5 ? "Sugestão da IA, com dúvida" : "Sugestão da IA"
-                : ORIGEM[item.origem_match]}
-            </p>
+          <small>No pedido: {item.texto_original}</small>
+          <Origem item={item} />
+        </td>
+        <td>
+          <Campo
+            className="quantidade"
+            aria-label={`Quantidade do item ${ordem}`}
+            valor={numero(item.quantidade)}
+            inputMode="decimal"
+            disabled={!editavel}
+            aria-invalid={invalido}
+            gravar={(texto) => {
+              const novo = lerNumero(texto);
+              const igual = texto.trim() === numero(item.quantidade);
+              setInvalido(!igual && !novo);
+              if (igual) return Promise.resolve();
+              if (novo) return salvar(caminho, { quantidade: novo });
+            }}
+          />
+        </td>
+        <td>
+          <select
+            className="unidade"
+            aria-label={`Unidade do item ${ordem}`}
+            disabled={!editavel}
+            value={item.unidade ?? ""}
+            onChange={(e) => salvar(caminho, { unidade: e.target.value })}
+          >
+            {!UNIDADES.includes(item.unidade ?? "") && <option value={item.unidade ?? ""}>{item.unidade ?? "?"}</option>}
+            {UNIDADES.map((u) => <option key={u}>{u}</option>)}
+          </select>
+        </td>
+        <td className={faltaEstoque ? "num erro" : "num"}>
+          {item.produto_codigo && `${numero(item.estoque)} ${item.produto_unidade}`}
+        </td>
+        <td className="botoes">
+          {editavel && item.origem_match === "ia" && (
+            <button onClick={() => escolher(item.produto_codigo!)}>Confirmar</button>
           )}
-        </div>
-
-        <fieldset disabled={!editavel} className="quantidade">
-          <label>
-            Quantidade
-            <Campo
-              valor={numero(item.quantidade)}
-              inputMode="decimal"
-              aria-invalid={invalido}
-              gravar={(texto) => {
-                const novo = lerNumero(texto);
-                const igual = texto.trim() === numero(item.quantidade);
-                setInvalido(!igual && !novo);
-                if (igual) return Promise.resolve();
-                if (novo) return salvar(caminho, { quantidade: novo });
-              }}
-            />
-          </label>
-          <label>
-            Unidade
-            <select value={item.unidade ?? ""} onChange={(e) => salvar(caminho, { unidade: e.target.value })}>
-              {!UNIDADES.includes(item.unidade ?? "") && <option value={item.unidade ?? ""}>{item.unidade ?? "?"}</option>}
-              {UNIDADES.map((u) => <option key={u}>{u}</option>)}
-            </select>
-          </label>
-        </fieldset>
-      </div>
-      {invalido && <p role="alert" className="erro">Digite uma quantidade maior que zero. Ela ainda não foi salva.</p>}
-
-      {editavel && !buscando && (
-        <div className="acoes">
-          {sugestao && <button onClick={() => escolher(item.produto_codigo!)}>Confirmar produto</button>}
-          <button onClick={() => setBuscando(true)}>{item.produto_codigo ? "Trocar produto" : "Escolher produto"}</button>
-        </div>
+          {editavel && (
+            <button aria-expanded={buscando} onClick={() => setBuscando(!buscando)}>
+              {item.produto_codigo ? "Trocar" : "Escolher"}
+            </button>
+          )}
+        </td>
+      </tr>
+      {(invalido || buscando || children) && (
+        <tr className="detalhe">
+          <td />
+          <td colSpan={5}>
+            {invalido && <p role="alert" className="erro">Digite uma quantidade maior que zero. Ela ainda não foi salva.</p>}
+            {buscando && <Busca inicial={item.texto_original} escolher={escolher} fechar={() => setBuscando(false)} />}
+            {children}
+          </td>
+        </tr>
       )}
-      {buscando && <Busca inicial={item.texto_original} escolher={escolher} fechar={() => setBuscando(false)} />}
-      {children}
-    </li>
+    </tbody>
   );
+}
+
+function Origem({ item }: { item: Item }) {
+  if (!item.origem_match) return null;
+  if (item.origem_match !== "ia") return <small>{ORIGEM[item.origem_match]}</small>;
+  return <span className="etiqueta ia">{(item.confianca ?? 0) < 0.5 ? "Sugestão da IA, com dúvida" : "Sugestão da IA"}</span>;
 }
 
 type BuscaProps = { inicial: string; escolher: (codigo: string) => void; fechar: () => void };
@@ -122,7 +138,7 @@ function Busca({ inicial, escolher, fechar }: BuscaProps) {
 
   return (
     <div className="busca" onKeyDown={(e) => e.key === "Escape" && fechar()}>
-      <div className="linha">
+      <div className="pergunta">
         <label>
           Buscar por código ou descrição
           <input autoFocus value={texto} maxLength={100} onChange={(e) => setTexto(e.target.value)} />
