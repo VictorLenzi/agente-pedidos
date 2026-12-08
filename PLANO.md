@@ -1,6 +1,6 @@
 # Agente de entrada de pedidos para ERP
 
-Recebe um pedido em PDF, e-mail ou foto, extrai os dados com IA, encontra os produtos no cadastro e prepara o pedido para uma pessoa aprovar. Só depois da aprovação ele entra no ERP.
+Recebe um pedido em PDF, extrai os dados com IA, encontra os produtos no cadastro e prepara o pedido para uma pessoa aprovar. Só depois da aprovação ele entra no ERP.
 
 **Regra principal:** a IA sugere, o código valida e a pessoa aprova.
 
@@ -37,7 +37,7 @@ A chamada à IA fica isolada em um único módulo, para trocar de modelo sem mex
    1. código interno igual;
    2. código do cliente já aprendido;
    3. descrição parecida (`pg_trgm`);
-   4. IA escolhe entre os 5 melhores candidatos, ou responde "nenhum".
+   4. IA escolhe entre os 10 melhores candidatos, ou responde "nenhum".
 5. O código valida quantidade, unidade, prazo, estoque e pedido duplicado.
 6. A pessoa corrige e aprova.
 7. O pedido vai para o ERP, e as correções viram aprendizado para o próximo pedido daquele cliente.
@@ -78,7 +78,9 @@ ERP simulado: `POST /erp/pedidos`, com chave de idempotência para o mesmo pedid
 
 1. **Pedidos:** lista, status, quantidade de alertas e botão de envio.
 2. **Conferência:** original à esquerda, dados à direita, itens duvidosos em destaque.
-3. **Resultados:** taxa de acerto por campo, tempo e custo por pedido.
+3. **Produtos e clientes:** cadastro, estoque e nomes aprendidos.
+
+Os resultados da medição ficaram no README, e não em uma tela.
 
 ## Segurança
 
